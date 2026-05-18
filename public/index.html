@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بصمة - أدوات عربية ذكية</title>
+<base target="_blank">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --primary: #1a1a2e;
+  --secondary: #16213e;
+  --accent: #e94560;
+  --accent-light: #ff6b6b;
+  --gold: #f5a623;
+  --success: #00d9a5;
+  --text: #eaeaea;
+  --text-muted: #a0a0a0;
+  --card-bg: rgba(255,255,255,0.03);
+  --glass: rgba(255,255,255,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--primary);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG */
+.bg-animation{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;overflow:hidden}
+.bg-animation .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.4;animation:float 20s infinite ease-in-out}
+.orb-1{width:400px;height:400px;background:var(--accent);top:-10%;right:-5%;animation-delay:0s}
+.orb-2{width:300px;height:300px;background:var(--gold);bottom:-10%;left:-5%;animation-delay:-7s}
+.orb-3{width:250px;height:250px;background:var(--success);top:50%;left:50%;animation-delay:-14s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-30px) scale(1.1)}50%{transform:translate(-20px,20px) scale(.9)}75%{transform:translate(20px,10px) scale(1.05)}}
+
+/* HEADER */
+header{
+  padding:18px 40px;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:200;
+  background:rgba(26,26,46,0.75);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none;cursor:pointer}
+.logo-icon{
+  width:52px;height:52px;
+  background:linear-gradient(145deg,#e94560,#c0392b);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 24px rgba(233,69,96,0.55),0 4px 15px rgba(0,0,0,0.3);
+  transition:all .3s ease;
+  flex-shrink:0;
+}
+.logo:hover .logo-icon{
+  box-shadow:0 0 40px rgba(233,69,96,0.75),0 6px 20px rgba(0,0,0,0.35);
+  transform:scale(1.07);
+}
+.logo-icon svg{width:30px;height:30px}
+.logo-text{font-size:1.7rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:.75rem;color:var(--text-muted);font-weight:600;margin-top:-4px}
+
+.header-right{display:flex;align-items:center;gap:12px}
+.pro-badge{
+  background:linear-gradient(135deg,var(--gold),#e67e22);
+  color:var(--primary);padding:8px 20px;border-radius:20px;
+  font-weight:800;font-size:.85rem;cursor:pointer;
+  transition:transform .3s,box-shadow .3s;
+  box-shadow:0 0 18px rgba(245,166,35,.35);
+  display:flex;align-items:center;gap:6px;
+}
+.pro-badge:hover{transform:scale(1.06);box-shadow:0 0 28px rgba(245,166,35,.55)}
+.scroll-tools-btn{
+  background:rgba(233,69,96,.15);border:1px solid rgba(233,69,96,.35);
+  color:var(--accent);padding:8px 18px;border-radius:20px;
+  font-weight:700;font-size:.85rem;cursor:pointer;transition:all .3s;
+  font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:6px;
+}
+.scroll-tools-btn:hover{background:rgba(233,69,96,.3)}
+
+/* HERO */
+.hero{text-align:center;padding:70px 20px 50px;max-width:820px;margin:0 auto}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;margin-bottom:15px;line-height:1.3}
+.hero h1 .highlight{background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.15rem;color:var(--text-muted);margin-bottom:30px;line-height:1.8}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--glass);border:1px solid rgba(233,69,96,.3);
+  padding:10px 26px;border-radius:50px;font-size:.95rem;margin-bottom:40px;
+  backdrop-filter:blur(10px);
+}
+.ai-badge i{color:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.pulse-dot{width:10px;height:10px;background:var(--accent);border-radius:50%;animation:pulseDot 1.5s infinite}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(233,69,96,.6)}50%{box-shadow:0 0 0 8px rgba(233,69,96,0)}}
+
+.stats-bar{
+  display:flex;justify-content:center;gap:40px;
+  margin:30px auto;max-width:700px;
+  background:var(--glass);border-radius:16px;
+  padding:22px;border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+}
+.stat-item{text-align:center}
+.stat-item .number{font-size:2rem;font-weight:800;color:var(--accent)}
+.stat-item .label{color:var(--text-muted);font-size:.88rem}
+
+/* TOOLS */
+.tools-section{padding:30px 40px 60px;max-width:1400px;margin:0 auto}
+.section-title{text-align:center;margin-bottom:40px}
+.section-title h2{font-size:2rem;margin-bottom:8px}
+.section-title p{color:var(--text-muted)}
+.section-title .line{width:60px;height:4px;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:2px;margin:12px auto 0}
+
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+
+.tool-card{
+  background:var(--card-bg);border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:25px;
+  transition:all .4s;position:relative;overflow:hidden;cursor:pointer;
+  backdrop-filter:blur(8px);
+}
+.tool-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:100%;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--gold));
+  transform:scaleX(0);transition:transform .4s;transform-origin:right;
+}
+.tool-card:hover::before{transform:scaleX(1)}
+.tool-card:hover{transform:translateY(-6px);border-color:rgba(233,69,96,.3);box-shadow:0 20px 45px rgba(0,0,0,.35)}
+
+.tool-icon{
+  width:55px;height:55px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:15px;transition:transform .3s;
+}
+.tool-card:hover .tool-icon{transform:scale(1.1)}
+.tool-icon.qr{background:rgba(233,69,96,.15);color:var(--accent)}
+.tool-icon.barcode{background:rgba(0,217,165,.15);color:var(--success)}
+.tool-icon.menu{background:rgba(245,166,35,.15);color:var(--gold)}
+.tool-icon.ai{background:rgba(138,43,226,.15);color:#a855f7}
+.tool-icon.wifi{background:rgba(0,150,255,.15);color:#0096ff}
+.tool-icon.vcard{background:rgba(255,100,100,.15);color:#ff6464}
+.tool-icon.bulk{background:rgba(100,200,100,.15);color:#64c864}
+.tool-icon.history{background:rgba(200,100,200,.15);color:#c864c8}
+.tool-icon.social{background:rgba(255,100,0,.15);color:#ff6400}
+.tool-icon.location{background:rgba(0,200,255,.15);color:#00c8ff}
+.tool-icon.dynamic{background:rgba(255,0,128,.15);color:#ff0080}
+.tool-icon.file{background:rgba(100,100,255,.15);color:#6464ff}
+.tool-icon.landing{background:rgba(255,200,0,.15);color:#ffc800}
+.tool-icon.event{background:rgba(0,255,200,.15);color:#00ffc8}
+.tool-icon.email{background:rgba(255,100,100,.15);color:#ff6464}
+.tool-icon.sms{background:rgba(100,255,100,.15);color:#64ff64}
+
+.tool-card h3{font-size:1.15rem;margin-bottom:8px;font-weight:700}
+.tool-card p{color:var(--text-muted);font-size:.88rem;margin-bottom:16px;line-height:1.7}
+.tool-btn{
+  background:var(--glass);border:1px solid rgba(255,255,255,.12);
+  color:var(--text);padding:10px 20px;border-radius:10px;
+  cursor:pointer;font-family:'Cairo',sans-serif;font-weight:600;
+  transition:all .3s;display:inline-flex;align-items:center;gap:8px;font-size:.88rem;
+}
+.tool-btn:hover{background:var(--accent);border-color:var(--accent)}
+
+/* INTERFACE */
+.tool-interface{
+  display:none;background:var(--secondary);
+  border-radius:20px;padding:40px;margin:20px auto;
+  max-width:920px;border:1px solid rgba(255,255,255,.08);
+}
+.tool-interface.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.tool-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.tool-header h3{font-size:1.45rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.close-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:var(--text-muted);width:38px;height:38px;border-radius:10px;font-size:1rem;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.close-btn:hover{background:rgba(233,69,96,.2);color:var(--accent);border-color:var(--accent)}
+
+.input-group{margin-bottom:22px}
+.input-group label{display:block;margin-bottom:8px;font-weight:600;color:var(--text-muted);font-size:.9rem}
+.input-group input,.input-group textarea,.input-group select{
+  width:100%;padding:14px 18px;background:var(--primary);
+  border:1px solid rgba(255,255,255,.1);border-radius:12px;
+  color:var(--text);font-family:'Cairo',sans-serif;font-size:.95rem;transition:all .3s;
+}
+.input-group input:focus,.input-group textarea:focus,.input-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,69,96,.12)}
+.input-group input::placeholder,.input-group textarea::placeholder{color:rgba(255,255,255,.25)}
+.input-group textarea{min-height:120px;resize:vertical}
+.input-group select option{background:#1a1a2e;color:var(--text)}
+
+.file-input-wrapper{position:relative;overflow:hidden;display:inline-block;width:100%}
+.file-input-wrapper input[type=file]{position:absolute;left:0;top:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-input-label{
+  display:block;padding:14px 18px;background:var(--primary);
+  border:2px dashed rgba(255,255,255,.18);border-radius:12px;
+  color:var(--text-muted);text-align:center;cursor:pointer;transition:all .3s;
+}
+.file-input-label:hover{border-color:var(--accent);color:var(--text)}
+.file-input-label.has-file{border-color:var(--success);color:var(--success);background:rgba(0,217,165,.08)}
+
+.ai-suggestion{
+  background:linear-gradient(135deg,rgba(138,43,226,.1),rgba(233,69,96,.1));
+  border:1px solid rgba(138,43,226,.3);border-radius:16px;
+  padding:20px;margin-bottom:22px;display:none;
+}
+.ai-suggestion.show{display:block;animation:slideIn .4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.ai-suggestion-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#a855f7;font-weight:700}
+.ai-suggestion-content{color:var(--text);line-height:1.8}
+.ai-suggestion-content ul{list-style:none;padding:0}
+.ai-suggestion-content li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ai-suggestion-content li:last-child{border:none}
+.ai-suggestion-content li::before{content:'✨';margin-left:10px}
+
+.generate-btn{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-light));
+  border:none;border-radius:12px;color:white;
+  font-family:'Cairo',sans-serif;font-size:1.05rem;font-weight:700;
+  cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.generate-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(233,69,96,.35)}
+.generate-btn:active{transform:scale(.98)}
+
+.result-area{margin-top:28px;padding:28px;background:var(--primary);border-radius:16px;text-align:center;display:none}
+.result-area.show{display:block;animation:fadeIn .4s ease}
+#qrcode,#barcode-result,#wifi-qrcode,#vcard-qrcode,#menu-qrcode,#social-qrcode,
+#location-qrcode,#dynamic-qrcode,#file-qrcode,#landing-qrcode,#event-qrcode,
+#email-qrcode,#sms-qrcode{
+  margin:16px auto;padding:16px;background:white;border-radius:12px;display:inline-block;
+}
+.download-btn{
+  margin:8px 5px;padding:11px 28px;
+  background:var(--success);border:none;border-radius:10px;
+  color:var(--primary);font-family:'Cairo',sans-serif;font-weight:700;
+  cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:8px;
+}
+.download-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(0,217,165,.3)}
+.download-btn.secondary{background:var(--glass);border:1px solid rgba(255,255,255,.2);color:var(--text)}
+.download-btn.secondary:hover{background:var(--accent);border-color:var(--accent)}
+
+.loading{display:none;text-align:center;padding:25px}
+.loading.show{display:block}
+.loading-spinner{width:42px;height:42px;border:3px solid rgba(233,69,96,.2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PREVIEWS */
+.wifi-preview,.vcard-preview,.email-preview,.sms-preview,.menu-barcode-preview,.map-preview,.file-preview,.landing-preview,.event-preview{
+  background:white;color:#333;border-radius:16px;padding:35px;margin-top:22px;display:none;text-align:center;
+}
+.wifi-preview.show,.vcard-preview.show,.email-preview.show,.sms-preview.show,
+.menu-barcode-preview.show,.map-preview.show,.file-preview.show,.landing-preview.show,.event-preview.show{display:block;animation:fadeIn .4s}
+
+.wifi-preview h3,.vcard-preview h3,.email-preview h3,.sms-preview h3{color:var(--primary);margin-bottom:15px;font-size:1.3rem}
+.info-box{background:#f7f7f7;border-radius:12px;padding:18px;margin:18px 0;text-align:right}
+.info-box p{margin:7px 0;color:#555;font-size:.92rem}
+.info-box strong{color:var(--primary)}
+.map-preview h3,.map-preview iframe{width:100%;border:none;border-radius:12px;height:280px;margin:15px 0}
+
+.menu-barcode-preview h2{color:var(--primary);margin-bottom:8px;font-size:1.5rem}
+.menu-barcode-preview .subtitle{color:#888;margin-bottom:25px}
+.menu-barcode-preview .instructions{background:#f7f7f7;border-radius:12px;padding:18px;margin-top:22px;text-align:right}
+.menu-barcode-preview .instructions h4{color:var(--accent);margin-bottom:10px}
+.menu-barcode-preview .instructions ol{padding-right:20px;color:#555;line-height:2.1}
+
+.landing-preview h2{color:var(--primary);margin-bottom:12px}
+.landing-preview .landing-desc{color:#666;margin-bottom:18px;line-height:1.7}
+.landing-preview .landing-btn{display:inline-block;padding:13px 36px;background:var(--accent);color:white;border-radius:12px;text-decoration:none;font-weight:700;margin-top:12px}
+
+.event-preview h2{color:var(--primary);margin-bottom:8px}
+.event-preview .event-date{color:var(--accent);font-size:1.15rem;font-weight:700}
+.event-preview .event-location{color:#666;margin:8px 0}
+
+.file-preview .file-icon{font-size:3.5rem;color:var(--accent);margin-bottom:12px}
+.file-preview .file-name{font-weight:700;margin-bottom:8px;color:var(--primary)}
+
+/* SOCIAL */
+.social-platforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.social-input{display:flex;align-items:center;gap:10px;background:var(--primary);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+.social-input i{font-size:1.2rem;width:22px;text-align:center}
+.social-input input{flex:1;background:transparent;border:none;color:var(--text);font-family:'Cairo',sans-serif;font-size:.9rem}
+.social-input input:focus{outline:none}
+
+/* DYNAMIC */
+.dynamic-dashboard{background:var(--card-bg);border-radius:16px;padding:25px;margin-top:22px;display:none}
+.dynamic-dashboard.show{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px;margin-top:18px}
+.stat-box{background:var(--primary);border-radius:12px;padding:20px;text-align:center}
+.stat-box .value{font-size:1.9rem;font-weight:800;color:var(--accent)}
+.stat-box .label{color:var(--text-muted);font-size:.85rem}
+
+/* BULK */
+.bulk-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:18px}
+.bulk-item{background:white;border-radius:12px;padding:14px;text-align:center}
+.bulk-item .label{color:#333;font-size:.82rem;margin-top:8px;word-break:break-all}
+
+/* HISTORY */
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin-top:18px}
+.history-item{background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;text-align:center;transition:all .3s;cursor:pointer}
+.history-item:hover{transform:translateY(-3px);border-color:var(--accent)}
+.history-item img{width:100%;border-radius:8px;margin-bottom:10px}
+.type-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.history-item .date{color:var(--text-muted);font-size:.78rem}
+.delete-btn{background:rgba(233,69,96,.15);border:none;color:var(--accent);padding:6px 14px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;margin-top:10px;transition:all .3s;font-size:.82rem}
+.delete-btn:hover{background:var(--accent);color:white}
+.empty-history{text-align:center;color:var(--text-muted);padding:50px}
+.empty-history i{font-size:3rem;margin-bottom:15px;opacity:.4;display:block}
+.clear-history-btn{background:rgba(233,69,96,.15);border:1px solid var(--accent);color:var(--accent);padding:10px 22px;border-radius:10px;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:600;margin-bottom:18px;transition:all .3s}
+.clear-history-btn:hover{background:var(--accent);color:white}
+
+/* FRAME */
+.frame-options{display:flex;gap:14px;margin:12px 0;flex-wrap:wrap}
+.frame-option{padding:8px 20px;border-radius:10px;border:2px solid rgba(255,255,255,.12);cursor:pointer;transition:all .3s;background:var(--primary);color:var(--text-muted);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:600}
+.frame-option:hover,.frame-option.active{border-color:var(--accent);color:var(--accent);background:rgba(233,69,96,.1)}
+
+/* PASSWORD / EXPIRY */
+.password-section,.expiry-section{background:var(--card-bg);border-radius:12px;padding:18px;margin-top:12px;display:none}
+.password-section.show,.expiry-section.show{display:block;animation:fadeIn .3s}
+
+/* SCAN TEST */
+.scan-test{background:rgba(0,217,165,.1);border:1px solid var(--success);border-radius:12px;padding:13px 18px;margin-top:14px;display:none;font-size:.9rem}
+.scan-test.show{display:block}
+.scan-test.success{background:rgba(0,217,165,.15)}
+.scan-test.warning{background:rgba(245,166,35,.15);border-color:var(--gold)}
+
+/* SHARE */
+.share-buttons{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.share-btn{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:600;transition:all .3s;color:white;font-size:.88rem}
+.share-btn.whatsapp{background:#25D366}.share-btn.telegram{background:#0088cc}
+.share-btn.email-s{background:#EA4335}
+.share-btn.copy{background:var(--glass);border:1px solid rgba(255,255,255,.2);color:var(--text)}
+.share-btn:hover{transform:scale(1.06)}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:30px;background:var(--success);color:var(--primary);padding:15px 24px;border-radius:12px;font-weight:700;z-index:9999;transform:translateY(100px);opacity:0;transition:all .4s ease;box-shadow:0 10px 30px rgba(0,0,0,.3);font-family:'Cairo',sans-serif;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--accent);color:white}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:1000;justify-content:center;align-items:center}
+.modal-overlay.show{display:flex}
+.modal-content{background:var(--secondary);border-radius:20px;padding:45px;max-width:520px;width:92%;border:1px solid rgba(255,255,255,.1);text-align:center;animation:fadeIn .3s ease;position:relative}
+.modal-content h2{margin-bottom:18px;font-size:1.9rem}
+.modal-content .price{font-size:3rem;font-weight:800;color:var(--gold);margin:20px 0}
+.modal-content .price span{font-size:.95rem;color:var(--text-muted)}
+.features-list{text-align:right;margin:22px 0}
+.features-list li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);list-style:none}
+.features-list li::before{content:'✅';margin-left:10px}
+.modal-close{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.08);border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.modal-close:hover{background:rgba(233,69,96,.2);color:var(--accent)}
+
+/* FOOTER */
+footer{text-align:center;padding:45px;color:var(--text-muted);border-top:1px solid rgba(255,255,255,.05);margin-top:60px}
+footer a{color:var(--accent);text-decoration:none}
+footer .heart{color:#e74c3c}
+
+/* IMAGE PREVIEW */
+.menu-image-preview{max-width:100%;max-height:380px;border-radius:12px;margin:18px auto;display:none}
+.menu-image-preview.show{display:block}
+
+@media(max-width:768px){
+  .hero h1{font-size:1.9rem}
+  header{padding:14px 20px}
+  .tools-section{padding:20px 16px 50px}
+  .tools-grid{grid-template-columns:1fr}
+  .tool-interface{padding:22px 16px}
+  .history-grid{grid-template-columns:repeat(2,1fr)}
+  .bulk-results{grid-template-columns:repeat(2,1fr)}
+  .stats-bar{flex-direction:column;gap:20px}
+  .social-platforms{grid-template-columns:1fr}
+  .frame-options{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-animation">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo" onclick="scrollToSection('hero')">
+    <div class="logo-icon">
+      <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="white" stroke-linecap="round">
+          <!-- قمة البصمة -->
+          <path d="M55,32 C68,22 83,18 90,18 C97,18 112,22 125,30" stroke-width="7" opacity="0.9"/>
+          <path d="M43,46 C56,30 72,22 90,22 C108,22 124,32 135,48" stroke-width="7" opacity="0.9"/>
+          <path d="M36,64 C44,46 58,34 76,28" stroke-width="7" opacity="0.9"/>
+          <path d="M118,58 C128,70 134,85 134,100" stroke-width="7" opacity="0.9"/>
+          <!-- جانب أيسر -->
+          <path d="M32,80 C30,98 32,116 38,128" stroke-width="7" opacity="0.85"/>
+          <path d="M43,66 C38,82 37,102 42,118 C46,130 53,142 63,150" stroke-width="7" opacity="0.85"/>
+          <!-- جانب أيمن -->
+          <path d="M137,82 C139,100 137,118 131,130" stroke-width="7" opacity="0.85"/>
+          <path d="M126,64 C132,82 133,102 129,118 C125,132 118,144 108,152" stroke-width="7" opacity="0.85"/>
+          <!-- الحلقة الكبيرة -->
+          <path d="M52,88 C50,72 58,58 70,50 C78,44 85,41 90,41 C95,41 102,44 110,50 C122,60 127,74 124,90 C122,102 114,112 103,119 C93,126 79,129 68,126 C57,123 48,115 44,104 C41,95 43,86 47,80" stroke-width="7" opacity="0.95"/>
+          <!-- الحلقة الداخلية -->
+          <path d="M68,97 C66,87 70,77 78,71 C83,67 87,65 90,65 C94,65 98,67 103,72 C109,79 110,89 106,98 C102,106 94,112 84,112 C76,112 69,107 66,100" stroke-width="7" opacity="0.95"/>
+          <!-- المركز -->
+          <path d="M80,100 C79,95 81,89 86,86 C88,85 90,84 92,85 C96,87 98,92 97,97 C96,101 93,104 89,105" stroke-width="7" opacity="0.95"/>
+          <!-- أسفل يسار -->
+          <path d="M42,145 C48,158 57,167 68,173" stroke-width="7" opacity="0.8"/>
+          <path d="M55,158 C63,167 73,174 84,177" stroke-width="7" opacity="0.72"/>
+          <!-- أسفل يمين -->
+          <path d="M128,146 C122,158 113,168 102,173" stroke-width="7" opacity="0.8"/>
+          <path d="M115,159 C108,168 98,175 87,178" stroke-width="7" opacity="0.72"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">بصمة</div>
+      <div class="logo-sub">أدوات عربية ذكية</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="scroll-tools-btn" onclick="scrollToSection('tools')">
+      <i class="fas fa-th-large"></i> الأدوات
+    </button>
+    <div class="pro-badge" onclick="showProModal()">
+      <i class="fas fa-crown"></i> Pro
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="ai-badge">
+    <div class="pulse-dot"></div>
+    مدعوم بالذكاء الاصطناعي
+    <i class="fas fa-robot"></i>
+  </div>
+  <h1>أدوات <span class="highlight">عربية ذكية</span><br>بدون تعقيد</h1>
+  <p>22 أداة احترافية لتوليد QR Codes، باركود، منيوهات، بطاقات تواصل، ومنيو تفاعلي 🔥</p>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="number" id="total-generated">0</div>
+      <div class="label">QR تم إنشاؤه</div>
+    </div>
+    <div class="stat-item">
+      <div class="number" id="total-scans">0</div>
+      <div class="label">مرة مسح</div>
+    </div>
+    <div class="stat-item">
+      <div class="number">22</div>
+      <div class="label">أداة متاحة</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS SECTION -->
+<section class="tools-section" id="tools">
+  <div class="section-title">
+    <h2>🛠️ اختر أداتك</h2>
+    <p>22 أداة احترافية في مكان واحد — 6 أدوات Pro جديدة 🔥</p>
+    <div class="line"></div>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card" onclick="showTool('qr')">
+      <div class="tool-icon qr"><i class="fas fa-qrcode"></i></div>
+      <h3>QR Code</h3><p>أنشئ QR Code احترافي لأي رابط أو نص</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('barcode')">
+      <div class="tool-icon barcode"><i class="fas fa-barcode"></i></div>
+      <h3>باركود</h3><p>باركود لمنتجاتك مع تصميم جاهز للطباعة</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('menu')">
+      <div class="tool-icon menu"><i class="fas fa-utensils"></i></div>
+      <h3>منيو المطعم</h3><p>QR Code للمنيو — ارفع صورة أو رابط</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('wifi')">
+      <div class="tool-icon wifi"><i class="fas fa-wifi"></i></div>
+      <h3>واي فاي</h3><p>اتصال أوتوماتيك بدون كتابة الباسورد</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('vcard')">
+      <div class="tool-icon vcard"><i class="fas fa-address-card"></i></div>
+      <h3>بطاقة تواصل</h3><p>ضيفني على طول في جهات الاتصال</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('social')">
+      <div class="tool-icon social"><i class="fas fa-share-alt"></i></div>
+      <h3>سوشيال ميديا</h3><p>كل حساباتك في QR Code واحد</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('location')">
+      <div class="tool-icon location"><i class="fas fa-map-marker-alt"></i></div>
+      <h3>موقع جغرافي</h3><p>يفتح Google Maps على طول</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('dynamic')">
+      <div class="tool-icon dynamic"><i class="fas fa-sync-alt"></i></div>
+      <h3>QR ديناميكي</h3><p>غير الرابط بعد الطباعة + تحليلات</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('file')">
+      <div class="tool-icon file"><i class="fas fa-file-upload"></i></div>
+      <h3>ملفات QR</h3><p>PDF، صور، فيديو — ارفع وشارك</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('landing')">
+      <div class="tool-icon landing"><i class="fas fa-pager"></i></div>
+      <h3>صفحة هبوط</h3><p>صفحة جميلة مع QR Code</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('event')">
+      <div class="tool-icon event"><i class="fas fa-calendar-alt"></i></div>
+      <h3>فعاليات</h3><p>يضيف التاريخ في الكاليندر أوتوماتيك</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('email')">
+      <div class="tool-icon email"><i class="fas fa-envelope"></i></div>
+      <h3>بريد إلكتروني</h3><p>إيميل جاهز للإرسال بضغطة زر</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('sms')">
+      <div class="tool-icon sms"><i class="fas fa-sms"></i></div>
+      <h3>رسائل SMS</h3><p>رسالة نصية جاهزة لأي رقم</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('bulk')">
+      <div class="tool-icon bulk"><i class="fas fa-layer-group"></i></div>
+      <h3>مجموعة QR</h3><p>اعمل كتير مرة واحدة</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('history')">
+      <div class="tool-icon history"><i class="fas fa-history"></i></div>
+      <h3>تاريخي</h3><p>كل اللي عملته قبل كده</p>
+      <button class="tool-btn"><i class="fas fa-eye"></i> شوف</button>
+    </div>
+    <div class="tool-card" onclick="showTool('imenu')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--gold),#e67e22);color:#1a1a2e;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">🔥 جديد</span>
+      <div class="tool-icon" style="background:rgba(255,107,53,.15);color:#ff6b35"><i class="fas fa-utensils"></i></div>
+      <h3>منيو تفاعلي</h3><p>منيو ذكي + طلبات واتساب أوتوماتيك</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('greview')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--gold),#e67e22);color:#1a1a2e;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">⭐ جديد</span>
+      <div class="tool-icon" style="background:rgba(251,188,5,.15);color:#fbbc05"><i class="fas fa-star"></i></div>
+      <h3>تقييم Google</h3><p>اطلب 5 نجوم من زبائنك على Google</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('payment')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--gold),#e67e22);color:#1a1a2e;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">💰 جديد</span>
+      <div class="tool-icon" style="background:rgba(0,217,165,.15);color:var(--success)"><i class="fas fa-money-bill-wave"></i></div>
+      <h3>دفع InstaPay/كاش</h3><p>الزبون يدفعك بمسح QR</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('wagroup')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--gold),#e67e22);color:#1a1a2e;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">💬 جديد</span>
+      <div class="tool-icon" style="background:rgba(37,211,102,.15);color:#25D366"><i class="fab fa-whatsapp"></i></div>
+      <h3>جروب واتساب</h3><p>QR للانضمام لجروبك مباشرة</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('biocard')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--gold),#e67e22);color:#1a1a2e;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">✨ جديد</span>
+      <div class="tool-icon" style="background:rgba(168,85,247,.15);color:#a855f7"><i class="fas fa-id-badge"></i></div>
+      <h3>بطاقة عمل ذكية</h3><p>Linktree عربي - صفحة شخصية فاخرة</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('attendance')" style="position:relative">
+      <span style="position:absolute;top:12px;left:12px;background:linear-gradient(135deg,#a855f7,#6c3483);color:white;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:800">💼 Pro</span>
+      <div class="tool-icon" style="background:rgba(74,144,226,.15);color:#4a90e2"><i class="fas fa-user-clock"></i></div>
+      <h3>تتبع الموظفين</h3><p>حضور/انصراف بمسح QR</p>
+      <button class="tool-btn"><i class="fas fa-magic"></i> ابدأ</button>
+    </div>
+    <div class="tool-card" onclick="showTool('ai')">
+      <div class="tool-icon ai"><i class="fas fa-brain"></i></div>
+      <h3>المساعد الذكي</h3><p>اسألني عن أي حاجة</p>
+      <button class="tool-btn"><i class="fas fa-comment"></i> تحدث</button>
+    </div>
+  </div>
+
+  <!-- ===== QR INTERFACE ===== -->
+  <div class="tool-interface" id="qr-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-qrcode" style="color:var(--accent)"></i> مولد QR Code</h3>
+      <button class="close-btn" onclick="hideTool('qr')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اكتب النص أو الرابط</label>
+      <input type="text" id="qr-text" placeholder="https://example.com أو رقم هاتف أو أي نص..."></div>
+    <div class="input-group"><label>اللون</label>
+      <select id="qr-color">
+        <option value="#000000">أسود كلاسيكي</option>
+        <option value="#e94560">أحمر</option>
+        <option value="#16213e">كحلي</option>
+        <option value="#00d9a5">أخضر</option>
+        <option value="#f5a623">ذهبي</option>
+      </select></div>
+    <div class="input-group"><label>لوجو (اختياري)</label>
+      <div class="file-input-wrapper">
+        <input type="file" id="qr-logo" accept="image/*" onchange="handleLogoUpload(this)">
+        <div class="file-input-label" id="logo-label"><i class="fas fa-image"></i> اضغط هنا لرفع لوجو</div>
+      </div></div>
+    <div class="input-group"><label>إطار QR (اختياري)</label>
+      <div class="frame-options">
+        <div class="frame-option active" onclick="selectFrame('none',this)">بدون إطار</div>
+        <div class="frame-option" onclick="selectFrame('scan-me',this)">Scan Me</div>
+        <div class="frame-option" onclick="selectFrame('border',this)">إطار</div>
+        <div class="frame-option" onclick="selectFrame('rounded',this)">دائري</div>
+      </div></div>
+    <div class="input-group" style="display:flex;align-items:center;gap:12px">
+      <input type="checkbox" id="qr-password-check" onchange="togglePasswordSection()" style="width:auto;cursor:pointer">
+      <label for="qr-password-check" style="margin:0;cursor:pointer">حماية بباسورد</label></div>
+    <div class="password-section" id="qr-password-section">
+      <input type="text" id="qr-password" placeholder="اكتب الباسورد"></div>
+    <div class="input-group" style="display:flex;align-items:center;gap:12px;margin-top:8px">
+      <input type="checkbox" id="qr-expiry-check" onchange="toggleExpirySection()" style="width:auto;cursor:pointer">
+      <label for="qr-expiry-check" style="margin:0;cursor:pointer">تاريخ انتهاء</label></div>
+    <div class="expiry-section" id="qr-expiry-section">
+      <input type="datetime-local" id="qr-expiry"></div>
+    <br>
+    <button class="generate-btn" onclick="generateQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR Code</button>
+    <div class="scan-test" id="qr-scan-test"><i class="fas fa-check-circle"></i> <span id="scan-test-msg"></span></div>
+    <div class="result-area" id="qr-result">
+      <div id="qrcode"></div>
+      <button class="download-btn" onclick="downloadQR('png')"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn" onclick="downloadQR('svg')"><i class="fas fa-download"></i> SVG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('qr')"><i class="fas fa-file-pdf"></i> PDF</button>
+      <div class="share-buttons">
+        <button class="share-btn whatsapp" onclick="shareQR('whatsapp')"><i class="fab fa-whatsapp"></i> واتساب</button>
+        <button class="share-btn telegram" onclick="shareQR('telegram')"><i class="fab fa-telegram"></i> تيليجرام</button>
+        <button class="share-btn email-s" onclick="shareQR('email')"><i class="fas fa-envelope"></i> إيميل</button>
+        <button class="share-btn copy" onclick="shareQR('copy')"><i class="fas fa-link"></i> نسخ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BARCODE INTERFACE ===== -->
+  <div class="tool-interface" id="barcode-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-barcode" style="color:var(--success)"></i> مولد الباركود</h3>
+      <button class="close-btn" onclick="hideTool('barcode')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>الرقم</label>
+      <input type="text" id="barcode-text" placeholder="123456789012"></div>
+    <div class="input-group"><label>النوع</label>
+      <select id="barcode-type" onchange="updateBarcodePlaceholder()">
+        <option value="UPC">UPC (12 رقم)</option>
+        <option value="EAN13">EAN-13 (13 رقم)</option>
+        <option value="CODE128">Code 128 (أي نص)</option>
+      </select></div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-info-circle"></i> تنبيه مهم</div>
+      <div class="ai-suggestion-content"><ul>
+        <li>UPC: لازم يكون <strong>12 رقم</strong> بالظبط</li>
+        <li>EAN-13: لازم يكون <strong>13 رقم</strong> بالظبط</li>
+        <li>Code 128: أي نص أو أرقام (الأفضل للاستخدام العام)</li>
+      </ul></div></div>
+    <button class="generate-btn" onclick="generateBarcode()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء الباركود</button>
+    <div class="result-area" id="barcode-result-area">
+      <svg id="barcode-result"></svg><br>
+      <button class="download-btn" onclick="downloadBarcode('svg')"><i class="fas fa-download"></i> SVG</button>
+      <button class="download-btn" onclick="downloadBarcode('png')"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('barcode')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== MENU INTERFACE ===== -->
+  <div class="tool-interface" id="menu-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-utensils" style="color:var(--gold)"></i> باركود منيو المطعم</h3>
+      <button class="close-btn" onclick="hideTool('menu')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسم المطعم</label>
+      <input type="text" id="menu-restaurant-name" placeholder="مثال: مطعم الصياد"></div>
+    <div class="input-group"><label>رابط المنيو (لو عندك)</label>
+      <input type="text" id="menu-url" placeholder="https://your-menu.com"></div>
+    <div class="input-group"><label>أو ارفع صورة المنيو مباشرة</label>
+      <div class="file-input-wrapper">
+        <input type="file" id="menu-image" accept="image/*" onchange="handleMenuImage(this)">
+        <div class="file-input-label" id="menu-image-label"><i class="fas fa-image"></i> اضغط هنا لرفع صورة المنيو</div>
+      </div></div>
+    <img class="menu-image-preview" id="menu-image-preview" alt="Menu Preview">
+    <div class="ai-suggestion" id="menu-ai-suggestion">
+      <div class="ai-suggestion-header"><i class="fas fa-robot"></i> اقتراحات الذكاء الاصطناعي</div>
+      <div class="ai-suggestion-content" id="menu-suggestion-content"></div></div>
+    <div class="input-group"><label>نوع المطبخ (للاقتراحات الذكية)</label>
+      <select id="menu-cuisine-type" onchange="suggestMenuItems()">
+        <option value="">اختر النوع...</option>
+        <option value="egyptian">مصري</option>
+        <option value="lebanese">لبناني</option>
+        <option value="saudi">سعودي</option>
+        <option value="italian">إيطالي</option>
+        <option value="asian">آسيوي</option>
+        <option value="fastfood">فاست فود</option>
+        <option value="seafood">بحري</option>
+        <option value="cafe">كافيه</option>
+      </select></div>
+    <button class="generate-btn" onclick="generateMenuBarcode()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء باركود المنيو</button>
+    <div class="loading" id="menu-loading"><div class="loading-spinner"></div><p>بنجهز باركود المنيو...</p></div>
+    <div class="menu-barcode-preview" id="menu-barcode-preview">
+      <h2 id="menu-preview-name">مطعمي</h2>
+      <p class="subtitle">امسح الباركود بكاميرا التلفون وشوف المنيو</p>
+      <div id="menu-qrcode"></div>
+      <p style="color:#555;margin-top:12px">📱 اكتب الرابط: <span id="menu-link-display"></span></p>
+      <div class="instructions">
+        <h4><i class="fas fa-info-circle"></i> إزاي تستخدمه؟</h4>
+        <ol>
+          <li>اطبع الباركود وعلقه على الطاولات أو عند الباب</li>
+          <li>العميل يفتح كاميرا التلفون ويمسح الباركود</li>
+          <li>المنيو يفتح أوتوماتيك على التلفون</li>
+          <li>مش محتاج تطبيق ولا برنامج!</li>
+        </ol></div><br>
+      <button class="download-btn" onclick="downloadMenuBarcode()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('menu')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== WIFI INTERFACE ===== -->
+  <div class="tool-interface" id="wifi-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-wifi" style="color:#0096ff"></i> QR واي فاي</h3>
+      <button class="close-btn" onclick="hideTool('wifi')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسم الشبكة (SSID)</label>
+      <input type="text" id="wifi-ssid" placeholder="MyWiFi"></div>
+    <div class="input-group"><label>الباسورد</label>
+      <input type="text" id="wifi-password" placeholder="password123"></div>
+    <div class="input-group"><label>نوع التشفير</label>
+      <select id="wifi-encryption">
+        <option value="WPA">WPA/WPA2</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">بدون باسورد</option>
+      </select></div>
+    <button class="generate-btn" onclick="generateWiFiQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR الواي فاي</button>
+    <div class="wifi-preview" id="wifi-preview">
+      <h3>📡 WiFi QR Code</h3>
+      <div id="wifi-qrcode"></div>
+      <div class="info-box">
+        <p><strong>اسم الشبكة:</strong> <span id="wifi-display-ssid"></span></p>
+        <p><strong>الباسورد:</strong> <span id="wifi-display-password"></span></p>
+        <p><strong>التشفير:</strong> <span id="wifi-display-encryption"></span></p></div>
+      <p style="color:#666">امسح الباركود بالكاميرا واتصل أوتوماتيك!</p><br>
+      <button class="download-btn" onclick="downloadWiFiQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('wifi')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== VCARD INTERFACE ===== -->
+  <div class="tool-interface" id="vcard-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-address-card" style="color:#ff6464"></i> بطاقة تواصل QR</h3>
+      <button class="close-btn" onclick="hideTool('vcard')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>الاسم الكامل</label>
+      <input type="text" id="vcard-name" placeholder="أحمد محمد"></div>
+    <div class="input-group"><label>رقم التلفون</label>
+      <input type="text" id="vcard-phone" placeholder="+20 123 456 7890"></div>
+    <div class="input-group"><label>الإيميل</label>
+      <input type="email" id="vcard-email" placeholder="ahmed@example.com"></div>
+    <div class="input-group"><label>الشركة (اختياري)</label>
+      <input type="text" id="vcard-company" placeholder="شركة التقنية"></div>
+    <div class="input-group"><label>الموقع (اختياري)</label>
+      <input type="text" id="vcard-website" placeholder="https://example.com"></div>
+    <button class="generate-btn" onclick="generateVCardQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء بطاقة التواصل</button>
+    <div class="vcard-preview" id="vcard-preview">
+      <h3>👤 بطاقة التواصل</h3>
+      <div id="vcard-qrcode"></div>
+      <div class="info-box">
+        <p><strong>الاسم:</strong> <span id="vcard-display-name"></span></p>
+        <p><strong>رقم:</strong> <span id="vcard-display-phone"></span></p>
+        <p><strong>إيميل:</strong> <span id="vcard-display-email"></span></p>
+        <p id="vcard-display-company-row"><strong>شركة:</strong> <span id="vcard-display-company"></span></p>
+        <p id="vcard-display-website-row"><strong>موقع:</strong> <span id="vcard-display-website"></span></p></div>
+      <p style="color:#666">امسح الباركود وضيفني في جهات الاتصال على طول!</p><br>
+      <button class="download-btn" onclick="downloadVCardQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('vcard')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== SOCIAL INTERFACE ===== -->
+  <div class="tool-interface" id="social-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-share-alt" style="color:#ff6400"></i> سوشيال ميديا QR</h3>
+      <button class="close-btn" onclick="hideTool('social')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسمك أو اسم العلامة التجارية</label>
+      <input type="text" id="social-name" placeholder="مثال: مطعم الصياد"></div>
+    <div class="social-platforms">
+      <div class="social-input"><i class="fab fa-facebook" style="color:#1877f2"></i><input type="text" id="social-facebook" placeholder="رابط فيسبوك"></div>
+      <div class="social-input"><i class="fab fa-instagram" style="color:#E4405F"></i><input type="text" id="social-instagram" placeholder="رابط إنستجرام"></div>
+      <div class="social-input"><i class="fab fa-whatsapp" style="color:#25D366"></i><input type="text" id="social-whatsapp" placeholder="رقم واتساب"></div>
+      <div class="social-input"><i class="fab fa-tiktok"></i><input type="text" id="social-tiktok" placeholder="رابط تيك توك"></div>
+      <div class="social-input"><i class="fab fa-youtube" style="color:#FF0000"></i><input type="text" id="social-youtube" placeholder="رابط يوتيوب"></div>
+      <div class="social-input"><i class="fab fa-twitter" style="color:#1DA1F2"></i><input type="text" id="social-twitter" placeholder="رابط تويتر"></div>
+    </div>
+    <button class="generate-btn" style="margin-top:22px" onclick="generateSocialQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء سوشيال ميديا QR</button>
+    <div class="result-area" id="social-result">
+      <div id="social-qrcode"></div><br>
+      <button class="download-btn" onclick="downloadSocialQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('social')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== LOCATION INTERFACE ===== -->
+  <div class="tool-interface" id="location-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-map-marker-alt" style="color:#00c8ff"></i> موقع جغرافي QR</h3>
+      <button class="close-btn" onclick="hideTool('location')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسم المكان</label>
+      <input type="text" id="location-name" placeholder="مثال: مطعم الصياد"></div>
+    <div class="input-group"><label>خط العرض (Latitude)</label>
+      <input type="text" id="location-lat" placeholder="30.0444"></div>
+    <div class="input-group"><label>خط الطول (Longitude)</label>
+      <input type="text" id="location-lng" placeholder="31.2357"></div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-lightbulb"></i> إزاي تجيب الإحداثيات؟</div>
+      <div class="ai-suggestion-content"><ul>
+        <li>افتح Google Maps على التلفون</li>
+        <li>اضغط مطول على المكان اللي عايزه</li>
+        <li>هيظهرلك رقمين: Latitude و Longitude</li>
+        <li>انسخهم هنا!</li>
+      </ul></div></div>
+    <button class="generate-btn" onclick="generateLocationQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR الموقع</button>
+    <div class="map-preview" id="map-preview">
+      <h3 style="color:var(--primary);margin-bottom:14px">📍 <span id="location-display-name"></span></h3>
+      <div id="location-qrcode"></div>
+      <iframe id="google-map" src="" allowfullscreen></iframe>
+      <p style="color:#666;margin-top:14px">امسح الباركود وافتح الموقع على Google Maps!</p><br>
+      <button class="download-btn" onclick="downloadLocationQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('location')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== DYNAMIC INTERFACE ===== -->
+  <div class="tool-interface" id="dynamic-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-sync-alt" style="color:#ff0080"></i> QR ديناميكي</h3>
+      <button class="close-btn" onclick="hideTool('dynamic')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>الرابط الحالي</label>
+      <input type="text" id="dynamic-url" placeholder="https://example.com"></div>
+    <div class="input-group"><label>اسم QR (للتعرف عليه)</label>
+      <input type="text" id="dynamic-name" placeholder="مثال: منيو المطعم"></div>
+    <button class="generate-btn" onclick="generateDynamicQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR ديناميكي</button>
+    <div class="result-area" id="dynamic-result">
+      <div id="dynamic-qrcode"></div><br>
+      <p style="color:var(--text-muted);margin:14px 0"><i class="fas fa-info-circle"></i> ده QR ثابت بس الرابط اللي وراه ممكن تغيره في أي وقت!</p>
+      <button class="download-btn" onclick="downloadDynamicQR()"><i class="fas fa-download"></i> PNG</button>
+    </div>
+    <div class="dynamic-dashboard" id="dynamic-dashboard">
+      <h3 style="margin-bottom:18px"><i class="fas fa-chart-bar" style="color:var(--accent)"></i> إحصائيات</h3>
+      <div class="stats-row">
+        <div class="stat-box"><div class="value" id="dynamic-scans">0</div><div class="label">مرة مسح</div></div>
+        <div class="stat-box"><div class="value" id="dynamic-unique">0</div><div class="label">زائر فريد</div></div>
+        <div class="stat-box"><div class="value" id="dynamic-last">-</div><div class="label">آخر مسح</div></div>
+      </div>
+      <div style="margin-top:18px">
+        <button class="download-btn secondary" onclick="editDynamicURL()"><i class="fas fa-edit"></i> تعديل الرابط</button>
+      </div></div>
+  </div>
+
+  <!-- ===== FILE INTERFACE ===== -->
+  <div class="tool-interface" id="file-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-file-upload" style="color:#6464ff"></i> ملفات QR</h3>
+      <button class="close-btn" onclick="hideTool('file')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسم الملف أو الوصف</label>
+      <input type="text" id="file-name" placeholder="مثال: كتالوج المنتجات 2026"></div>
+    <div class="input-group"><label>ارفع الملف (PDF, صورة, فيديو)</label>
+      <div class="file-input-wrapper">
+        <input type="file" id="file-upload" accept=".pdf,.jpg,.jpeg,.png,.mp4,.mov" onchange="handleFileUpload(this)">
+        <div class="file-input-label" id="file-upload-label"><i class="fas fa-cloud-upload-alt"></i> اضغط هنا لرفع الملف</div>
+      </div></div>
+    <div class="file-preview" id="file-preview">
+      <div class="file-icon"><i class="fas fa-file-alt"></i></div>
+      <p class="file-name" id="file-display-name"></p>
+      <p style="color:#666">تم رفع الملف بنجاح!</p></div>
+    <button class="generate-btn" onclick="generateFileQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR للملف</button>
+    <div class="result-area" id="file-result">
+      <div id="file-qrcode"></div><br>
+      <p style="color:var(--text-muted);margin:14px 0"><i class="fas fa-info-circle"></i> لما حد يمسح الباركود هيتحمل الملف على طول!</p>
+      <button class="download-btn" onclick="downloadFileQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('file')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== LANDING INTERFACE ===== -->
+  <div class="tool-interface" id="landing-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-pager" style="color:#ffc800"></i> صفحة هبوط QR</h3>
+      <button class="close-btn" onclick="hideTool('landing')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>عنوان الصفحة</label>
+      <input type="text" id="landing-title" placeholder="مثال: عروض خاصة 50% خصم"></div>
+    <div class="input-group"><label>الوصف</label>
+      <textarea id="landing-desc" placeholder="اكتب وصف الصفحة..."></textarea></div>
+    <div class="input-group"><label>زرار الـ CTA</label>
+      <input type="text" id="landing-cta" placeholder="اشترك الآن"></div>
+    <div class="input-group"><label>رابط الزرار</label>
+      <input type="text" id="landing-url" placeholder="https://example.com/offer"></div>
+    <div class="input-group"><label>صورة الخلفية (اختياري)</label>
+      <div class="file-input-wrapper">
+        <input type="file" id="landing-image" accept="image/*" onchange="handleLandingImage(this)">
+        <div class="file-input-label" id="landing-image-label"><i class="fas fa-image"></i> ارفع صورة</div>
+      </div></div>
+    <button class="generate-btn" onclick="generateLandingQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء صفحة الهبوط</button>
+    <div class="landing-preview" id="landing-preview">
+      <h2 id="landing-preview-title">عنوان الصفحة</h2>
+      <p class="landing-desc" id="landing-preview-desc">وصف الصفحة</p>
+      <div id="landing-qrcode"></div><br>
+      <a href="#" class="landing-btn" id="landing-preview-cta">اشترك الآن</a>
+      <p style="color:#666;margin-top:18px">امسح الباركود وشوف صفحة الهبوط!</p><br>
+      <button class="download-btn" onclick="downloadLandingQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('landing')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== EVENT INTERFACE ===== -->
+  <div class="tool-interface" id="event-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-calendar-alt" style="color:#00ffc8"></i> فعاليات QR</h3>
+      <button class="close-btn" onclick="hideTool('event')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسم الفعالية</label>
+      <input type="text" id="event-title" placeholder="مثال: حفل افتتاح المطعم"></div>
+    <div class="input-group"><label>التاريخ والوقت</label>
+      <input type="datetime-local" id="event-datetime"></div>
+    <div class="input-group"><label>الموقع</label>
+      <input type="text" id="event-location" placeholder="مثال: القاهرة، مصر"></div>
+    <div class="input-group"><label>الوصف</label>
+      <textarea id="event-desc" placeholder="اكتب تفاصيل الفعالية..."></textarea></div>
+    <button class="generate-btn" onclick="generateEventQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR الفعالية</button>
+    <div class="event-preview" id="event-preview">
+      <h2 id="event-preview-title">اسم الفعالية</h2>
+      <p class="event-date" id="event-preview-date">📅 التاريخ</p>
+      <p class="event-location" id="event-preview-location">📍 الموقع</p>
+      <div id="event-qrcode"></div><br>
+      <p style="color:#666">امسح الباركود وضيف الفعالية في كاليندرك!</p><br>
+      <button class="download-btn" onclick="downloadEventQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('event')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== EMAIL INTERFACE ===== -->
+  <div class="tool-interface" id="email-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-envelope" style="color:#ff6464"></i> بريد إلكتروني QR</h3>
+      <button class="close-btn" onclick="hideTool('email')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>إيميل المستلم</label>
+      <input type="email" id="email-to" placeholder="example@email.com"></div>
+    <div class="input-group"><label>عنوان الرسالة</label>
+      <input type="text" id="email-subject" placeholder="عنوان الرسالة"></div>
+    <div class="input-group"><label>محتوى الرسالة</label>
+      <textarea id="email-body" placeholder="اكتب محتوى الرسالة..."></textarea></div>
+    <button class="generate-btn" onclick="generateEmailQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR البريد</button>
+    <div class="email-preview" id="email-preview">
+      <h3>📧 بريد إلكتروني جاهز</h3>
+      <div id="email-qrcode"></div>
+      <div class="info-box">
+        <p><strong>إلى:</strong> <span id="email-display-to"></span></p>
+        <p><strong>العنوان:</strong> <span id="email-display-subject"></span></p>
+        <p><strong>المحتوى:</strong> <span id="email-display-body"></span></p></div>
+      <p style="color:#666">امسح الباركود وارسل الإيميل على طول!</p><br>
+      <button class="download-btn" onclick="downloadEmailQR()"><i class="fas fa-download"></i> PNG</button>
+    </div>
+  </div>
+
+  <!-- ===== SMS INTERFACE ===== -->
+  <div class="tool-interface" id="sms-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-sms" style="color:#64ff64"></i> رسائل SMS QR</h3>
+      <button class="close-btn" onclick="hideTool('sms')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>رقم التلفون</label>
+      <input type="text" id="sms-phone" placeholder="+20 123 456 7890"></div>
+    <div class="input-group"><label>نص الرسالة</label>
+      <textarea id="sms-body" placeholder="اكتب نص الرسالة..."></textarea></div>
+    <button class="generate-btn" onclick="generateSMSQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء QR الرسالة</button>
+    <div class="sms-preview" id="sms-preview">
+      <h3>💬 رسالة جاهزة</h3>
+      <div id="sms-qrcode"></div>
+      <div class="info-box">
+        <p><strong>إلى:</strong> <span id="sms-display-phone"></span></p>
+        <p><strong>الرسالة:</strong> <span id="sms-display-body"></span></p></div>
+      <p style="color:#666">امسح الباركود وارسل الرسالة على طول!</p><br>
+      <button class="download-btn" onclick="downloadSMSQR()"><i class="fas fa-download"></i> PNG</button>
+    </div>
+  </div>
+
+  <!-- ===== BULK INTERFACE ===== -->
+  <div class="tool-interface" id="bulk-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-layer-group" style="color:#64c864"></i> توليد مجموعة QR</h3>
+      <button class="close-btn" onclick="hideTool('bulk')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اكتب كل نص في سطر (سطر = QR Code واحد)</label>
+      <textarea id="bulk-text" placeholder="https://product1.com&#10;https://product2.com&#10;رقم 1: 01001234567" style="min-height:200px"></textarea></div>
+    <div class="input-group"><label>اللون</label>
+      <select id="bulk-color">
+        <option value="#000000">أسود كلاسيكي</option>
+        <option value="#e94560">أحمر</option>
+        <option value="#16213e">كحلي</option>
+        <option value="#00d9a5">أخضر</option>
+        <option value="#f5a623">ذهبي</option>
+      </select></div>
+    <button class="generate-btn" onclick="generateBulkQR()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء المجموعة</button>
+    <div class="loading" id="bulk-loading"><div class="loading-spinner"></div><p>بننشئ QR Codes...</p></div>
+    <div class="result-area" id="bulk-result-area">
+      <div class="bulk-results" id="bulk-results"></div><br>
+      <button class="download-btn" onclick="downloadAllBulk()"><i class="fas fa-download"></i> تحميل الكل</button>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY INTERFACE ===== -->
+  <div class="tool-interface" id="history-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-history" style="color:#c864c8"></i> تاريخي</h3>
+      <button class="close-btn" onclick="hideTool('history')"><i class="fas fa-times"></i></button>
+    </div>
+    <button class="clear-history-btn" onclick="clearAllHistory()"><i class="fas fa-trash"></i> مسح كل التاريخ</button>
+    <div id="history-content">
+      <div class="empty-history"><i class="fas fa-inbox"></i><p>لسه مفيش حاجة في التاريخ</p><p>ابدأ بإنشاء QR Code أو باركود!</p></div>
+    </div>
+  </div>
+
+  <!-- ===== INTERACTIVE MENU (طلبات أوتوماتيك على واتساب) ===== -->
+  <div class="tool-interface" id="imenu-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-utensils" style="color:#ff6b35"></i> منيو تفاعلي + طلبات واتساب 🔥</h3>
+      <button class="close-btn" onclick="hideTool('imenu')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-fire"></i> الميزة الأقوى!</div>
+      <div class="ai-suggestion-content">
+        الزبون يمسح QR → يفتح منيوك → يختار الأصناف → الطلب يوصلك على واتساب فوراً! 🚀
+      </div>
+    </div>
+    <div class="input-group"><label>اسم المطعم/المحل</label>
+      <input type="text" id="imenu-name" placeholder="مطعم الصياد"></div>
+    <div class="input-group"><label>رقم واتساب الاستقبال</label>
+      <input type="tel" id="imenu-whatsapp" placeholder="201000000000 (مع كود الدولة)"></div>
+    <div class="input-group"><label>عنوان المطعم (اختياري)</label>
+      <input type="text" id="imenu-address" placeholder="القاهرة - المعادي"></div>
+    <div class="input-group">
+      <label>أصناف المنيو (اسم الصنف | السعر)</label>
+      <textarea id="imenu-items" placeholder="كباب | 150&#10;كفتة | 120&#10;فراخ مشوية | 180&#10;مشاوي مشكل | 250&#10;كشري | 35&#10;مكرونة | 50" style="min-height:150px;font-family:monospace"></textarea>
+    </div>
+    <div class="input-group" style="display:flex;gap:14px">
+      <div style="flex:1"><label>العملة</label>
+        <select id="imenu-currency">
+          <option value="جنيه">جنيه مصري</option>
+          <option value="ريال">ريال سعودي</option>
+          <option value="درهم">درهم إماراتي</option>
+          <option value="دينار">دينار</option>
+          <option value="$">دولار</option>
+        </select></div>
+      <div style="flex:1"><label>الحد الأدنى للطلب</label>
+        <input type="number" id="imenu-min" placeholder="0" value="0"></div>
+    </div>
+    <button class="generate-btn" onclick="generateInteractiveMenu()"><i class="fas fa-wand-magic-sparkles"></i> إنشاء المنيو التفاعلي</button>
+    <div class="result-area" id="imenu-result">
+      <h3 style="color:#1a1a2e;margin-bottom:8px" id="imenu-display-name"></h3>
+      <p style="color:#666;margin-bottom:16px">امسح وشوف المنيو واطلب!</p>
+      <div id="imenu-qrcode"></div>
+      <p style="color:#1a1a2e;font-size:.85rem;margin-top:12px;padding:10px;background:#f0f0f0;border-radius:8px" id="imenu-url"></p>
+      <br><button class="download-btn" onclick="downloadInteractiveMenu()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="copyMenuLink()"><i class="fas fa-copy"></i> نسخ الرابط</button>
+    </div>
+  </div>
+
+  <!-- ===== GOOGLE REVIEW QR ===== -->
+  <div class="tool-interface" id="greview-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-star" style="color:#fbbc05"></i> اطلب تقييم Google ⭐</h3>
+      <button class="close-btn" onclick="hideTool('greview')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-lightbulb"></i> إزاي تستخدمه؟</div>
+      <div class="ai-suggestion-content"><ul>
+        <li>اطبع الـ QR وحطه على الطاولات / الفاتورة</li>
+        <li>الزبون يمسحه → يفتح صفحة تقييم محلك على Google مباشرة</li>
+        <li>تقييماتك على Google هتزيد = ترتيبك يعلى في البحث</li>
+        <li>زبائن جداد كل يوم!</li>
+      </ul></div>
+    </div>
+    <div class="input-group"><label>اسم المحل/المطعم</label>
+      <input type="text" id="greview-name" placeholder="مطعم الصياد"></div>
+    <div class="input-group">
+      <label>Place ID من Google (اضغط هنا للمساعدة)</label>
+      <input type="text" id="greview-placeid" placeholder="ChIJxxxxxx أو اتركه فاضي">
+      <small style="color:var(--text-muted);display:block;margin-top:6px;font-size:.82rem">📍 لو معندكش Place ID، هنستخدم اسم المحل</small>
+    </div>
+    <div class="input-group"><label>أو رابط Google Maps لمحلك مباشرة</label>
+      <input type="text" id="greview-url" placeholder="https://maps.google.com/..."></div>
+    <button class="generate-btn" onclick="generateGoogleReviewQR()" style="background:linear-gradient(135deg,#fbbc05,#f4b400);color:#1a1a2e"><i class="fab fa-google"></i> إنشاء QR التقييم</button>
+    <div class="result-area" id="greview-result">
+      <div style="font-size:2.5rem;margin-bottom:8px">⭐⭐⭐⭐⭐</div>
+      <h3 style="color:#1a1a2e;margin-bottom:6px" id="greview-display-name"></h3>
+      <p style="color:#666;margin-bottom:14px">قيّمنا على Google!</p>
+      <div id="greview-qrcode"></div>
+      <br><button class="download-btn" onclick="downloadGoogleReviewQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('greview')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== PAYMENT QR (InstaPay / Vodafone Cash) ===== -->
+  <div class="tool-interface" id="payment-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-money-bill-wave" style="color:var(--success)"></i> QR للدفع 💰</h3>
+      <button class="close-btn" onclick="hideTool('payment')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-info-circle"></i> دفع فوري بدون كاش!</div>
+      <div class="ai-suggestion-content">
+        الزبون يمسح QR → يفتح InstaPay أو فودافون كاش بتفاصيل الدفع جاهزة!
+      </div>
+    </div>
+    <div class="input-group"><label>نوع الدفع</label>
+      <select id="pay-type" onchange="togglePayFields()">
+        <option value="instapay">📱 InstaPay</option>
+        <option value="vodafone">🟥 فودافون كاش</option>
+        <option value="etisalat">🟢 اتصالات كاش</option>
+        <option value="orange">🟠 أورانج كاش</option>
+        <option value="bank">🏦 تحويل بنكي</option>
+      </select></div>
+    <div class="input-group" id="pay-ipa-group"><label>IPA (مثل: ahmed@instapay)</label>
+      <input type="text" id="pay-ipa" placeholder="yourname@instapay"></div>
+    <div class="input-group" id="pay-phone-group" style="display:none"><label>رقم المحفظة</label>
+      <input type="tel" id="pay-phone" placeholder="01000000000"></div>
+    <div class="input-group" id="pay-bank-group" style="display:none">
+      <label>رقم الحساب</label>
+      <input type="text" id="pay-account" placeholder="1234567890">
+      <label style="margin-top:10px">اسم البنك</label>
+      <input type="text" id="pay-bank-name" placeholder="CIB / NBE / QNB...">
+    </div>
+    <div class="input-group" style="display:flex;gap:14px">
+      <div style="flex:1"><label>الاسم/المحل</label>
+        <input type="text" id="pay-name" placeholder="مطعم الصياد"></div>
+      <div style="flex:1"><label>المبلغ (اختياري)</label>
+        <input type="number" id="pay-amount" placeholder="100"></div>
+    </div>
+    <button class="generate-btn" onclick="generatePaymentQR()" style="background:linear-gradient(135deg,var(--success),#00a67a);color:#0a2a1e"><i class="fas fa-qrcode"></i> إنشاء QR الدفع</button>
+    <div class="result-area" id="payment-result">
+      <div style="font-size:2rem" id="payment-emoji">💰</div>
+      <h3 style="color:#1a1a2e;margin:8px 0" id="payment-display-name"></h3>
+      <p style="color:#666;margin-bottom:14px" id="payment-method-text"></p>
+      <div id="payment-qrcode"></div>
+      <div id="payment-info" style="background:#f5f5f5;border-radius:10px;padding:14px;margin-top:14px;text-align:right;color:#333"></div>
+      <br><button class="download-btn" onclick="downloadPaymentQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('payment')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== WHATSAPP GROUP QR ===== -->
+  <div class="tool-interface" id="wagroup-tool">
+    <div class="tool-header">
+      <h3><i class="fab fa-whatsapp" style="color:#25D366"></i> QR جروب واتساب</h3>
+      <button class="close-btn" onclick="hideTool('wagroup')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-lightbulb"></i> إزاي تجيب رابط الجروب؟</div>
+      <div class="ai-suggestion-content"><ul>
+        <li>افتح الجروب على واتساب</li>
+        <li>اضغط على اسم الجروب من فوق</li>
+        <li>اضغط "رابط الدعوة عبر الرابط"</li>
+        <li>انسخ الرابط (يبدأ بـ chat.whatsapp.com)</li>
+      </ul></div>
+    </div>
+    <div class="input-group"><label>اسم الجروب</label>
+      <input type="text" id="wag-name" placeholder="جروب طلبات المطعم"></div>
+    <div class="input-group"><label>رابط الجروب</label>
+      <input type="text" id="wag-link" placeholder="https://chat.whatsapp.com/xxxxxxx"></div>
+    <div class="input-group"><label>وصف بسيط (اختياري)</label>
+      <input type="text" id="wag-desc" placeholder="انضم لتصلك أحدث العروض"></div>
+    <button class="generate-btn" onclick="generateWAGroupQR()" style="background:linear-gradient(135deg,#25D366,#128C7E)"><i class="fab fa-whatsapp"></i> إنشاء QR الجروب</button>
+    <div class="result-area" id="wagroup-result">
+      <div style="font-size:2rem">💬</div>
+      <h3 style="color:#1a1a2e;margin:8px 0" id="wag-display-name"></h3>
+      <p style="color:#666;margin-bottom:14px" id="wag-display-desc">انضم للجروب</p>
+      <div id="wag-qrcode"></div>
+      <br><button class="download-btn" onclick="downloadWAGroupQR()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="generatePDFFlyer('wagroup')"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <!-- ===== BIO CARD / LINKTREE العربي ===== -->
+  <div class="tool-interface" id="biocard-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-id-badge" style="color:#a855f7"></i> بطاقة عمل ذكية ✨</h3>
+      <button class="close-btn" onclick="hideTool('biocard')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-star"></i> صفحة شخصية فاخرة!</div>
+      <div class="ai-suggestion-content">
+        زي Linktree بس بالعربي! صفحة جميلة فيها صورتك + كل لينكاتك + سوشيال + اتصل بيا
+      </div>
+    </div>
+    <div class="input-group"><label>اسمك</label>
+      <input type="text" id="bio-name" placeholder="أحمد محمد"></div>
+    <div class="input-group"><label>المسمى الوظيفي</label>
+      <input type="text" id="bio-title" placeholder="مصمم جرافيك | صاحب مطعم"></div>
+    <div class="input-group"><label>نبذة قصيرة</label>
+      <textarea id="bio-about" placeholder="نبذة مختصرة عنك (سطرين بحد أقصى)" style="min-height:70px"></textarea></div>
+    <div class="input-group"><label>صورة (URL أو ارفع صورة)</label>
+      <input type="text" id="bio-photo" placeholder="https://..."></div>
+    <div class="input-group">
+      <label>روابطك (اسم الزرار | الرابط)</label>
+      <textarea id="bio-links" placeholder="معرض أعمالي | https://behance.net/me&#10;اطلب الآن | https://wa.me/201000000000&#10;إنستجرام | https://instagram.com/me&#10;فيسبوك | https://facebook.com/me&#10;اتصل بيا | tel:+201000000000" style="min-height:130px;font-family:monospace"></textarea>
+    </div>
+    <div class="input-group"><label>لون الثيم</label>
+      <select id="bio-theme">
+        <option value="red">🔴 أحمر</option>
+        <option value="gold">🟡 ذهبي</option>
+        <option value="green">🟢 أخضر</option>
+        <option value="purple">🟣 بنفسجي</option>
+        <option value="blue">🔵 أزرق</option>
+        <option value="dark">⚫ داكن</option>
+      </select></div>
+    <button class="generate-btn" onclick="generateBioCard()" style="background:linear-gradient(135deg,#a855f7,#6c3483)"><i class="fas fa-id-badge"></i> إنشاء البطاقة الذكية</button>
+    <div class="result-area" id="biocard-result">
+      <div id="biocard-qrcode"></div>
+      <p style="color:#1a1a2e;font-weight:700;margin-top:14px" id="bio-display-name"></p>
+      <p style="color:#666;font-size:.88rem" id="bio-display-title"></p>
+      <br><button class="download-btn" onclick="downloadBioCard()"><i class="fas fa-download"></i> PNG</button>
+      <button class="download-btn secondary" onclick="openBioPreview()"><i class="fas fa-eye"></i> معاينة الصفحة</button>
+    </div>
+  </div>
+
+  <!-- ===== ATTENDANCE TRACKING ===== -->
+  <div class="tool-interface" id="attendance-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-user-clock" style="color:#4a90e2"></i> تتبع حضور الموظفين 💼</h3>
+      <button class="close-btn" onclick="hideTool('attendance')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-suggestion show">
+      <div class="ai-suggestion-header"><i class="fas fa-briefcase"></i> نظام احترافي للشركات</div>
+      <div class="ai-suggestion-content"><ul>
+        <li>كل موظف عنده QR شخصي</li>
+        <li>يمسحه أول وآخر اليوم</li>
+        <li>المدير يشوف تقرير الحضور كامل</li>
+        <li>مفيش غش ولا تأخير!</li>
+      </ul></div>
+    </div>
+    <div class="input-group"><label>اسم الشركة</label>
+      <input type="text" id="att-company" placeholder="شركة بصمة"></div>
+    <div class="input-group">
+      <label>أسماء الموظفين (اسم الموظف | الرقم الوظيفي)</label>
+      <textarea id="att-employees" placeholder="أحمد محمد | EMP001&#10;سارة علي | EMP002&#10;محمود حسن | EMP003" style="min-height:130px;font-family:monospace"></textarea>
+    </div>
+    <button class="generate-btn" onclick="generateAttendance()" style="background:linear-gradient(135deg,#4a90e2,#2c5aa0)"><i class="fas fa-users"></i> إنشاء QR لكل الموظفين</button>
+    <div class="loading" id="att-loading"><div class="loading-spinner"></div><p>جاري إنشاء QR لكل موظف...</p></div>
+    <div class="result-area" id="att-result">
+      <h3 style="color:#1a1a2e">QR لكل موظف</h3>
+      <p style="color:#666;font-size:.85rem;margin-bottom:14px">اطبع كل QR وسلّمه للموظف</p>
+      <div id="att-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:14px"></div>
+      <br><button class="download-btn" onclick="downloadAllAttendance()"><i class="fas fa-download"></i> تحميل الكل</button>
+    </div>
+  </div>
+
+  <!-- ===== AI INTERFACE ===== -->
+  <div class="tool-interface" id="ai-tool">
+    <div class="tool-header">
+      <h3><i class="fas fa-brain" style="color:#a855f7"></i> المساعد الذكي</h3>
+      <button class="close-btn" onclick="hideTool('ai')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="input-group"><label>اسألني أي حاجة</label>
+      <textarea id="ai-question" placeholder="مثال: عايز أعمل QR Code لرقمي... أو اقترحلي أصناف لمطعم مصري..."></textarea></div>
+    <button class="generate-btn" onclick="askAI()"><i class="fas fa-paper-plane"></i> إرسال</button>
+    <div class="ai-suggestion show" id="ai-response" style="margin-top:22px">
+      <div class="ai-suggestion-header"><i class="fas fa-robot"></i> المساعد الذكي</div>
+      <div class="ai-suggestion-content" id="ai-response-content">مرحباً! أنا مساعدك الذكي في بصمة. اسألني عن أي أداة وأنا هساعدك فوراً! 🚀</div>
+    </div>
+  </div>
+
+</section><!-- /tools-section -->
+
+<!-- ===== PRICING SECTION ===== -->
+<section id="pricing" style="padding:60px 40px;max-width:1100px;margin:0 auto">
+  <div class="section-title">
+    <h2>💰 الأسعار</h2>
+    <p>ابدأ مجاناً — اشترك لما تكبر</p>
+    <div class="line"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:40px">
+    <div style="background:var(--card-bg);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:36px;text-align:center">
+      <div style="font-size:1rem;color:var(--text-muted);font-weight:700;margin-bottom:12px">مجاني</div>
+      <div style="font-size:3.5rem;font-weight:900;color:var(--text)">$0</div>
+      <div style="color:var(--text-muted);font-size:.9rem;margin-bottom:28px">/شهر للأبد</div>
+      <ul style="list-style:none;text-align:right;margin-bottom:28px">
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ 22 أداة كاملة</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ تحميل PNG</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ 5 QR Codes محفوظة</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ مساعد ذكي</li>
+        <li style="padding:10px 0;font-size:.92rem;color:var(--text-muted)">❌ بدون لوجو مخصص</li>
+      </ul>
+      <button onclick="showToast('أنت على الخطة المجانية! 🎉')" style="width:100%;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:12px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">ابدأ مجاناً</button>
+    </div>
+    <div style="background:linear-gradient(145deg,rgba(233,69,96,.12),rgba(245,166,35,.08));border:2px solid var(--accent);border-radius:24px;padding:36px;text-align:center;position:relative;transform:scale(1.03)">
+      <div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--gold));color:white;padding:6px 24px;border-radius:20px;font-size:.82rem;font-weight:800;white-space:nowrap">⭐ الأكثر شعبية</div>
+      <div style="font-size:1rem;color:var(--gold);font-weight:700;margin-bottom:12px">Pro</div>
+      <div style="font-size:3.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent">99 ج</div>
+      <div style="color:var(--text-muted);font-size:.9rem;margin-bottom:28px">/شهر بس!</div>
+      <ul style="list-style:none;text-align:right;margin-bottom:28px">
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ كل مميزات المجاني</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ <strong>منيو تفاعلي</strong> غير محدود</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ <strong>QR تقييم Google</strong></li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ QR دفع InstaPay/فودافون</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ بطاقة عمل ذكية</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ لوجو مخصص + SVG + PDF</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ Cloud History غير محدود</li>
+        <li style="padding:10px 0;font-size:.92rem">✅ دعم فني 24/7</li>
+      </ul>
+      <button onclick="showPaymentModal('pro',99)" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--gold));border:none;color:white;border-radius:12px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .3s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'"><i class="fas fa-crown"></i> اشترك الآن</button>
+    </div>
+    <div style="background:var(--card-bg);border:1px solid rgba(168,85,247,.3);border-radius:24px;padding:36px;text-align:center">
+      <div style="font-size:1rem;color:#a855f7;font-weight:700;margin-bottom:12px">Business + API</div>
+      <div style="font-size:3.5rem;font-weight:900;color:#a855f7">299 ج</div>
+      <div style="color:var(--text-muted);font-size:.9rem;margin-bottom:28px">/شهر</div>
+      <ul style="list-style:none;text-align:right;margin-bottom:28px">
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ كل مميزات Pro</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ <strong>تتبع حضور الموظفين</strong></li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ API Key (10,000 طلب/شهر)</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ White Label</li>
+        <li style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem">✅ 10 حسابات فرعية</li>
+        <li style="padding:10px 0;font-size:.92rem">✅ تقارير Excel شهرية</li>
+      </ul>
+      <button onclick="showPaymentModal('business',299)" style="width:100%;padding:14px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);color:#a855f7;border-radius:12px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s" onmouseover="this.style.background='rgba(168,85,247,.3)'" onmouseout="this.style.background='rgba(168,85,247,.15)'"><i class="fas fa-code"></i> اشترك الآن</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REWARDS ===== -->
+<section style="padding:20px 40px 60px;max-width:900px;margin:0 auto">
+  <div style="background:linear-gradient(135deg,rgba(245,166,35,.1),rgba(233,69,96,.08));border:1px solid rgba(245,166,35,.25);border-radius:24px;padding:40px;text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:12px">🏆</div>
+    <h3 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">نظام النقاط والمكافآت</h3>
+    <p style="color:var(--text-muted);margin-bottom:28px;font-size:.95rem">كل ما استخدمت الأدوات، بتكسب نقاط وتفتح مميزات مجانية!</p>
+    <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:28px">
+      <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:20px 28px;min-width:120px">
+        <div style="font-size:2rem;font-weight:900;color:var(--gold)" id="user-points">0</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">نقاطك</div>
+      </div>
+      <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:20px 28px;min-width:120px">
+        <div style="font-size:2rem;font-weight:900" id="user-level">🥉</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">مستواك</div>
+      </div>
+      <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:20px 28px;min-width:120px">
+        <div style="font-size:2rem;font-weight:900;color:var(--success)" id="user-streak">0 🔥</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">أيام متتالية</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:10px 18px;font-size:.85rem;color:var(--text-muted)">🎯 كل QR = 10 نقاط</div>
+      <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:10px 18px;font-size:.85rem;color:var(--text-muted)">⭐ 100 نقطة = يوم Pro مجاني</div>
+      <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:10px 18px;font-size:.85rem;color:var(--text-muted)">🔥 7 أيام متتالية = مكافأة خاصة</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" style="padding:20px 40px 80px;max-width:900px;margin:0 auto">
+  <div class="section-title">
+    <h2>🇪🇬 عنّا</h2>
+    <p>قصة بصمة</p>
+    <div class="line"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px;align-items:center">
+    <div>
+      <h3 style="font-size:1.6rem;font-weight:900;margin-bottom:16px;line-height:1.5">صنعنا بصمة<br><span style="background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent">عشان مصر تستاهل</span></h3>
+      <p style="color:var(--text-muted);line-height:2;margin-bottom:16px;font-size:.95rem">لاحظنا إن أصحاب المطاعم والمحلات الصغيرة محتاجين أدوات QR احترافية بالعربي، من غير تعقيد ولا دفع دولارات.</p>
+      <p style="color:var(--text-muted);line-height:2;margin-bottom:24px;font-size:.95rem">فعملنا بصمة — 16 أداة مجانية بالعربي، سريعة، وشغالة من أي موبايل.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="https://wa.me/201000000000" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:white;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700;font-size:.9rem"><i class="fab fa-whatsapp"></i> واتساب</a>
+        <a href="mailto:hello@basma.app" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text);padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700;font-size:.9rem"><i class="fas fa-envelope"></i> إيميل</a>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:linear-gradient(135deg,rgba(233,69,96,.15),rgba(233,69,96,.05));border:1px solid rgba(233,69,96,.25);border-radius:16px;padding:24px;text-align:center">
+        <div style="font-size:2rem;font-weight:900;color:var(--accent)" id="about-generated">0</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">QR تم إنشاؤه</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(245,166,35,.15),rgba(245,166,35,.05));border:1px solid rgba(245,166,35,.25);border-radius:16px;padding:24px;text-align:center">
+        <div style="font-size:2rem;font-weight:900;color:var(--gold)">16</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">أداة متاحة</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(0,217,165,.15),rgba(0,217,165,.05));border:1px solid rgba(0,217,165,.25);border-radius:16px;padding:24px;text-align:center">
+        <div style="font-size:2rem;font-weight:900;color:var(--success)">100%</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">مجاني</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(168,85,247,.05));border:1px solid rgba(168,85,247,.25);border-radius:16px;padding:24px;text-align:center">
+        <div style="font-size:2rem;font-weight:900">🇪🇬</div>
+        <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px">صنع في مصر</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRO MODAL -->
+<div class="modal-overlay" id="pro-modal">
+  <div class="modal-content" style="max-width:520px">
+    <button class="modal-close" onclick="hideProModal()"><i class="fas fa-times"></i></button>
+    <h2><i class="fas fa-crown" style="color:var(--gold)"></i> اشترك في باقة Pro</h2>
+    <p style="color:var(--text-muted);margin-top:8px">99 جنيه/شهر — افتح كل المميزات!</p>
+    <button class="generate-btn" style="margin-top:24px" onclick="hideProModal();showPaymentModal('pro',99)">
+      <i class="fas fa-arrow-left"></i> اختار طريقة الدفع
+    </button>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal-content" style="max-width:560px">
+    <button class="modal-close" onclick="hidePaymentModal()"><i class="fas fa-times"></i></button>
+    <h2 style="margin-bottom:8px">💳 ادفع بسهولة</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px" id="payment-modal-info">باقة Pro - 99 جنيه</p>
+
+    <div style="background:rgba(0,217,165,.08);border:1px solid rgba(0,217,165,.25);border-radius:14px;padding:16px;margin-bottom:20px;text-align:right">
+      <p style="color:var(--success);font-weight:700;margin-bottom:6px">✅ مفيش رسوم ولا عمولات!</p>
+      <p style="color:var(--text-muted);font-size:.88rem">حوّل المبلغ على أي طريقة من اللي تحت، وابعتلنا الإيصال على واتساب، وحسابك يتفعّل خلال ساعة!</p>
+    </div>
+
+    <div style="display:grid;gap:12px">
+      <!-- PayMob (Visa/Mastercard) -->
+      <div onclick="payWithPaymob()" id="paymob-option" style="background:linear-gradient(135deg,rgba(0,217,165,.15),rgba(0,150,255,.1));border:2px solid var(--success);border-radius:14px;padding:18px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s;position:relative">
+        <span style="position:absolute;top:-10px;right:14px;background:linear-gradient(135deg,var(--success),#00a67a);color:white;padding:3px 12px;border-radius:10px;font-size:.7rem;font-weight:800">⚡ فوري</span>
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#1a1f71,#0066b2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:white">💳</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">فيزا / ماستركارد / ميزة</div>
+          <div style="color:var(--success);font-size:.82rem;margin-top:2px;font-weight:700">تفعيل أوتوماتيك خلال ثوانٍ ⚡</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--success)"></i>
+      </div>
+
+      <div style="text-align:center;color:var(--text-muted);font-size:.85rem;margin:8px 0">— أو ادفع يدوياً —</div>
+
+      <!-- InstaPay -->
+      <div onclick="selectPaymentMethod('instapay')" class="pay-method" style="background:linear-gradient(135deg,rgba(0,150,255,.1),rgba(0,150,255,.04));border:1px solid rgba(0,150,255,.3);border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#0096ff,#0066cc);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">📱</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">InstaPay</div>
+          <div style="color:var(--text-muted);font-size:.82rem;margin-top:2px">basma@instapay</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--text-muted)"></i>
+      </div>
+
+      <!-- Vodafone Cash -->
+      <div onclick="selectPaymentMethod('vodafone')" class="pay-method" style="background:linear-gradient(135deg,rgba(255,0,0,.08),rgba(255,0,0,.03));border:1px solid rgba(255,0,0,.25);border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#e60000,#990000);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">🟥</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">فودافون كاش</div>
+          <div style="color:var(--text-muted);font-size:.82rem;margin-top:2px">01000000000</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--text-muted)"></i>
+      </div>
+
+      <!-- Etisalat -->
+      <div onclick="selectPaymentMethod('etisalat')" class="pay-method" style="background:linear-gradient(135deg,rgba(0,217,165,.08),rgba(0,217,165,.03));border:1px solid rgba(0,217,165,.25);border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#00d9a5,#00a67a);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">🟢</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">اتصالات كاش</div>
+          <div style="color:var(--text-muted);font-size:.82rem;margin-top:2px">01100000000</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--text-muted)"></i>
+      </div>
+
+      <!-- Orange -->
+      <div onclick="selectPaymentMethod('orange')" class="pay-method" style="background:linear-gradient(135deg,rgba(255,100,0,.08),rgba(255,100,0,.03));border:1px solid rgba(255,100,0,.25);border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#ff6400,#cc5000);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">🟠</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">أورانج كاش</div>
+          <div style="color:var(--text-muted);font-size:.82rem;margin-top:2px">01200000000</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--text-muted)"></i>
+      </div>
+
+      <!-- Bank Transfer -->
+      <div onclick="selectPaymentMethod('bank')" class="pay-method" style="background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(168,85,247,.03));border:1px solid rgba(168,85,247,.25);border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .3s">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#a855f7,#6c3483);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">🏦</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:800;font-size:1rem">تحويل بنكي (CIB)</div>
+          <div style="color:var(--text-muted);font-size:.82rem;margin-top:2px">1234567890123456</div>
+        </div>
+        <i class="fas fa-chevron-left" style="color:var(--text-muted)"></i>
+      </div>
+    </div>
+
+    <button onclick="sendPaymentReceipt()" style="width:100%;margin-top:22px;padding:16px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;color:white;border-radius:14px;font-family:'Cairo',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+      <i class="fab fa-whatsapp" style="font-size:1.3rem"></i> دفعت؟ ابعت الإيصال على واتساب
+    </button>
+
+    <p style="margin-top:14px;font-size:.82rem;color:var(--text-muted)">⚡ تفعيل خلال ساعة - 7 أيام في الأسبوع</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div style="display:flex;justify-content:center;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+    <a href="https://wa.me/201000000000" target="_blank" style="width:42px;height:42px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;transition:transform .3s" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><i class="fab fa-whatsapp"></i></a>
+    <a href="#" target="_blank" style="width:42px;height:42px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;transition:transform .3s" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><i class="fab fa-instagram"></i></a>
+    <a href="#" target="_blank" style="width:42px;height:42px;background:#1877f2;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;transition:transform .3s" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><i class="fab fa-facebook"></i></a>
+    <a href="#" target="_blank" style="width:42px;height:42px;background:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;transition:transform .3s" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><i class="fab fa-tiktok"></i></a>
+  </div>
+  <p>صنع بـ <span class="heart">❤️</span> في مصر &nbsp;|&nbsp; <a href="#" target="_self">بصمة</a> &copy; 2026</p>
+  <p style="margin-top:10px;font-size:.85rem;color:var(--text-muted)">22 أداة عربية سريعة · بدون إعلانات · أسعار محلية</p>
+</footer>
+
+<script>
+// ========== GLOBALS ==========
+let currentQRData=null,currentBarcodeData=null,currentLogoImage=null,currentFrame='none';
+let menuImageData=null,fileData=null,landingImageData=null;
+let dynamicQRs=JSON.parse(localStorage.getItem('basma_dynamic_qrs')||'[]');
+let totalGenerated=parseInt(localStorage.getItem('basma_total_generated')||'0');
+let totalScans=parseInt(localStorage.getItem('basma_total_scans')||'0');
+let userPoints=parseInt(localStorage.getItem('basma_points')||'0');
+let userStreak=parseInt(localStorage.getItem('basma_streak')||'0');
+
+document.addEventListener('DOMContentLoaded',()=>{
+  updateStatsBar();
+  updateRewards();
+  checkDailyStreak();
+  syncAboutStats();
+});
+
+function syncAboutStats(){
+  const el=document.getElementById('about-generated');
+  if(el)el.textContent=totalGenerated;
+}
+
+function updateStatsBar(){
+  document.getElementById('total-generated').textContent=totalGenerated;
+  document.getElementById('total-scans').textContent=totalScans;
+}
+
+function updateRewards(){
+  const pts=document.getElementById('user-points');
+  const lvl=document.getElementById('user-level');
+  const str=document.getElementById('user-streak');
+  if(pts)pts.textContent=userPoints;
+  if(str)str.textContent=userStreak+' 🔥';
+  if(lvl){
+    if(userPoints>=500)lvl.textContent='🏆';
+    else if(userPoints>=200)lvl.textContent='🥇';
+    else if(userPoints>=100)lvl.textContent='🥈';
+    else lvl.textContent='🥉';
+  }
+}
+
+function checkDailyStreak(){
+  const lastVisit=localStorage.getItem('basma_last_visit');
+  const today=new Date().toDateString();
+  if(lastVisit!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    if(lastVisit===yesterday){userStreak++;showToast('🔥 يوم '+userStreak+' متتالي! استمر!');}
+    else if(!lastVisit){userStreak=1;showToast('🎉 أهلاً بيك في بصمة!');}
+    else userStreak=1;
+    localStorage.setItem('basma_streak',userStreak);
+    localStorage.setItem('basma_last_visit',today);
+    updateRewards();
+  }
+}
+
+function addPoints(pts){
+  userPoints+=pts;
+  localStorage.setItem('basma_points',userPoints);
+  updateRewards();
+  showToast('🎯 +'+pts+' نقطة! مجموعك: '+userPoints+' نقطة');
+}
+
+function incrementGenerated(){
+  totalGenerated++;
+  localStorage.setItem('basma_total_generated',totalGenerated);
+  updateStatsBar();
+  syncAboutStats();
+  addPoints(10);
+}
+
+// ========== SHOW/HIDE ==========
+function showTool(tool){
+  document.querySelectorAll('.tool-interface').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById(tool+'-tool');
+  el.classList.add('active');
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  if(tool==='history')renderHistory();
+}
+function hideTool(tool){document.getElementById(tool+'-tool').classList.remove('active')}
+function scrollToSection(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'})}
+
+// ========== TOAST ==========
+function showToast(msg,isError=false){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast'+(isError?' error':'');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ========== PRO MODAL ==========
+function showProModal(){document.getElementById('pro-modal').classList.add('show')}
+function hideProModal(){document.getElementById('pro-modal').classList.remove('show')}
+
+// ========== PAYMENT MODAL ==========
+let currentPlan = 'pro';
+let currentAmount = 99;
+let selectedPayMethod = null;
+
+function showPaymentModal(plan, amount){
+  currentPlan = plan;
+  currentAmount = amount;
+  const planName = plan === 'pro' ? 'باقة Pro' : 'باقة Business + API';
+  document.getElementById('payment-modal-info').textContent = `${planName} - ${amount} جنيه/شهر`;
+  document.getElementById('payment-modal').classList.add('show');
+}
+function hidePaymentModal(){document.getElementById('payment-modal').classList.remove('show');selectedPayMethod=null}
+
+function selectPaymentMethod(method){
+  selectedPayMethod = method;
+  // إزالة highlight من الكل
+  document.querySelectorAll('.pay-method').forEach(el=>{
+    el.style.transform = 'none';
+    el.style.boxShadow = 'none';
+  });
+  // highlight المختار
+  event.currentTarget.style.transform = 'scale(1.02)';
+  event.currentTarget.style.boxShadow = '0 8px 25px rgba(0,217,165,.25)';
+
+  const details = {
+    instapay: { name: 'InstaPay', ipa: 'basma@instapay', emoji: '📱' },
+    vodafone: { name: 'فودافون كاش', phone: '01000000000', emoji: '🟥' },
+    etisalat: { name: 'اتصالات كاش', phone: '01100000000', emoji: '🟢' },
+    orange: { name: 'أورانج كاش', phone: '01200000000', emoji: '🟠' },
+    bank: { name: 'تحويل بنكي - CIB', account: '1234567890123456', emoji: '🏦' }
+  };
+  const d = details[method];
+  const target = d.ipa || d.phone || d.account;
+  navigator.clipboard.writeText(target);
+  showToast(`${d.emoji} تم نسخ ${d.ipa?'الـ IPA':d.phone?'الرقم':'رقم الحساب'}: ${target}`);
+}
+
+function sendPaymentReceipt(){
+  if(!selectedPayMethod){showToast('اختار طريقة الدفع الأول!',true);return}
+
+  // ابعت طلب للسيرفر
+  if(typeof submitPaymentRequest === 'function'){
+    submitPaymentRequest(currentPlan, currentAmount, selectedPayMethod, null).then(result => {
+      if(result && result.success){
+        showToast('✅ تم تسجيل طلبك! هنفعّل الاشتراك خلال ساعة');
+        const planName = currentPlan === 'pro' ? 'Pro' : 'Business';
+        const userName = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.name : 'مشترك جديد';
+        const userEmail = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.email : '';
+        const msg = `*طلب اشتراك ${planName}* 💎%0A%0Aالاسم: ${userName}%0Aالبريد: ${userEmail}%0Aالباقة: ${planName}%0Aالمبلغ: ${currentAmount} جنيه%0Aطريقة الدفع: ${selectedPayMethod}%0A%0A📎 [أرفق صورة الإيصال هنا]`;
+        setTimeout(() => window.open(`https://wa.me/201000000000?text=${msg}`, '_blank'), 800);
+        hidePaymentModal();
+      }
+    });
+  } else {
+    const planName = currentPlan === 'pro' ? 'Pro' : 'Business';
+    const msg = `*طلب اشتراك جديد* 💎%0A%0Aالباقة: ${planName}%0Aالمبلغ: ${currentAmount} جنيه%0Aطريقة الدفع: ${selectedPayMethod || 'غير محدد'}%0A%0Aاسمي:%0Aإيميلي:%0A%0A📎 [أرفق صورة الإيصال هنا]`;
+    window.open(`https://wa.me/201000000000?text=${msg}`, '_blank');
+  }
+}
+
+// ========== PAYMOB (Visa/Mastercard) ==========
+async function payWithPaymob(){
+  // لازم مسجل دخول
+  if(typeof isLoggedIn === 'function' && !isLoggedIn()){
+    showToast('سجّل دخول الأول عشان ندفع بالفيزا!', true);
+    hidePaymentModal();
+    setTimeout(() => showAuthModal('register'), 600);
+    return;
+  }
+
+  showToast('⏳ جاري تجهيز صفحة الدفع...');
+
+  try{
+    const token = localStorage.getItem('basma_token');
+    const response = await fetch(window.location.origin + '/api/paymob/create', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ plan: currentPlan })
+    });
+    const data = await response.json();
+
+    if(!response.ok){
+      if(data.manual_payment){
+        showToast('💳 الدفع بالفيزا غير متاح حالياً. اختار طريقة يدوية', true);
+      } else {
+        showToast(data.error || 'حدث خطأ', true);
+      }
+      return;
+    }
+
+    // افتح صفحة PayMob في tab جديد
+    hidePaymentModal();
+    const paymobWindow = window.open(data.iframe_url, '_blank');
+
+    showToast('✅ صفحة الدفع فُتحت! بعد الدفع، الاشتراك هيتفعّل تلقائياً');
+
+    // افحص حالة الدفع كل 5 ثواني
+    let checkCount = 0;
+    const checkInterval = setInterval(async () => {
+      checkCount++;
+      if(checkCount > 60){ // 5 دقائق
+        clearInterval(checkInterval);
+        return;
+      }
+      try {
+        const statusRes = await fetch(window.location.origin + '/api/paymob/status/' + data.order_id, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const statusData = await statusRes.json();
+        if(statusData.status === 'approved'){
+          clearInterval(checkInterval);
+          showToast('🎉 تم تفعيل اشتراكك! استمتع بكل المميزات');
+          // حدّث بيانات المستخدم
+          if(typeof fetchProfile === 'function') fetchProfile();
+          setTimeout(() => window.location.reload(), 2000);
+        } else if(statusData.status === 'rejected'){
+          clearInterval(checkInterval);
+          showToast('❌ فشل الدفع. حاول تاني', true);
+        }
+      } catch(err) { /* ignore */ }
+    }, 5000);
+
+  } catch(err){
+    console.error('PayMob error:', err);
+    showToast('فشل الاتصال بالدفع', true);
+  }
+}
+
+// ========== FRAME / TOGGLES ==========
+function selectFrame(frame,el){currentFrame=frame;document.querySelectorAll('.frame-option').forEach(e=>e.classList.remove('active'));el.classList.add('active')}
+function togglePasswordSection(){const s=document.getElementById('qr-password-section');s.classList.toggle('show',document.getElementById('qr-password-check').checked)}
+function toggleExpirySection(){const s=document.getElementById('qr-expiry-section');s.classList.toggle('show',document.getElementById('qr-expiry-check').checked)}
+
+// ========== HISTORY ==========
+function saveToHistory(type,data,img){
+  let h=JSON.parse(localStorage.getItem('basma_history')||'[]');
+  h.unshift({id:Date.now(),type,data,image:img,date:new Date().toLocaleString('ar-EG')});
+  h=h.slice(0,50);localStorage.setItem('basma_history',JSON.stringify(h));
+}
+function getHistory(){return JSON.parse(localStorage.getItem('basma_history')||'[]')}
+function deleteHistoryItem(id){let h=getHistory().filter(i=>i.id!==id);localStorage.setItem('basma_history',JSON.stringify(h));renderHistory();showToast('تم المسح!')}
+function clearAllHistory(){if(confirm('متأكد إنك عايز تمسح كل التاريخ؟')){localStorage.removeItem('basma_history');renderHistory();showToast('تم مسح كل التاريخ!')}}
+function renderHistory(){
+  const h=getHistory();const c=document.getElementById('history-content');
+  if(!h.length){c.innerHTML='<div class="empty-history"><i class="fas fa-inbox"></i><p>لسه مفيش حاجة في التاريخ</p><p>ابدأ بإنشاء QR Code!</p></div>';return}
+  const tc={'qr':'#e94560','barcode':'#00d9a5','menu':'#f5a623','wifi':'#0096ff','vcard':'#ff6464','bulk':'#64c864','social':'#ff6400','location':'#00c8ff','dynamic':'#ff0080','file':'#6464ff','landing':'#ffc800','event':'#00ffc8','email':'#ff6464','sms':'#64ff64'};
+  const tn={'qr':'QR Code','barcode':'باركود','menu':'منيو','wifi':'واي فاي','vcard':'بطاقة','bulk':'مجموعة','social':'سوشيال','location':'موقع','dynamic':'ديناميكي','file':'ملف','landing':'صفحة هبوط','event':'فعالية','email':'بريد','sms':'رسالة'};
+  c.innerHTML='<div class="history-grid">'+h.map(i=>`
+    <div class="history-item" onclick="restoreHistoryItem(${i.id})">
+      <div class="type-badge" style="background:${(tc[i.type]||'#888')}20;color:${tc[i.type]||'#888'}">${tn[i.type]||i.type}</div>
+      ${i.image?`<img src="${i.image}" alt="">`:'<div style="padding:35px;color:#666"><i class="fas fa-image" style="font-size:2rem"></i></div>'}
+      <p style="color:#aaa;font-size:.82rem;word-break:break-all;margin:8px 0">${i.data.substring(0,45)}${i.data.length>45?'...':''}</p>
+      <p class="date">${i.date}</p>
+      <button class="delete-btn" onclick="event.stopPropagation();deleteHistoryItem(${i.id})"><i class="fas fa-trash"></i> مسح</button>
+    </div>`).join('')+'</div>';
+}
+function restoreHistoryItem(id){const i=getHistory().find(h=>h.id===id);if(i&&i.image){const a=document.createElement('a');a.download=`basma-${i.type}-${id}.png`;a.href=i.image;a.click();showToast('تم التحميل!')}}
+
+// ========== QR CODE ==========
+function handleLogoUpload(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{currentLogoImage=e.target.result;const l=document.getElementById('logo-label');l.innerHTML=`<i class="fas fa-check"></i> تم رفع: ${f.name}`;l.classList.add('has-file')};r.readAsDataURL(f);
+}
+function generateQR(){
+  const text=document.getElementById('qr-text').value.trim();
+  if(!text){showToast('اكتب حاجة الأول!',true);return}
+  const color=document.getElementById('qr-color').value;
+  const c=document.getElementById('qrcode');c.innerHTML='';
+  try{
+    new QRCode(c,{text,width:250,height:250,colorDark:color,colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    if(currentLogoImage)setTimeout(()=>addLogoToQR(c,currentLogoImage),100);
+    document.getElementById('qr-result').classList.add('show');
+    currentQRData=text;incrementGenerated();
+    testQRReadability(color);
+    setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('qr',text,cv.toDataURL())},200);
+    showToast('تم إنشاء QR Code!');
+  }catch(e){showToast('حصل خطأ!',true)}
+}
+function addLogoToQR(container,logoSrc){
+  const canvas=container.querySelector('canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');const logo=new Image();
+  logo.onload=function(){const s=canvas.width*.2;const x=(canvas.width-s)/2;const y=(canvas.height-s)/2;ctx.fillStyle='#fff';ctx.fillRect(x-4,y-4,s+8,s+8);ctx.drawImage(logo,x,y,s,s)};logo.src=logoSrc;
+}
+function testQRReadability(color){
+  const t=document.getElementById('qr-scan-test');const m=document.getElementById('scan-test-msg');t.classList.add('show');
+  if(['#ffffff','#f5f5f5','#ffff00'].includes(color)){t.className='scan-test show warning';m.innerHTML='⚠️ اللون فاتح — ممكن يكون صعب المسح'}
+  else{t.className='scan-test show success';m.innerHTML='✅ QR Code جاهز للمسح!'}
+}
+function downloadQR(format){
+  const c=document.getElementById('qrcode');const canvas=c.querySelector('canvas');
+  if(!canvas){showToast('اعمل QR Code الأول!',true);return}
+  if(format==='png'){const a=document.createElement('a');a.download='basma-qr.png';a.href=canvas.toDataURL('image/png');a.click();showToast('تم التحميل!')}
+  else{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250"><image href="${canvas.toDataURL()}" width="250" height="250"/></svg>`;const b=new Blob([svg],{type:'image/svg+xml'});const a=document.createElement('a');a.download='basma-qr.svg';a.href=URL.createObjectURL(b);a.click();showToast('تم التحميل!')}
+}
+function shareQR(p){
+  if(!currentQRData){showToast('اعمل QR Code الأول!',true);return}
+  if(p==='copy'){navigator.clipboard.writeText(currentQRData).then(()=>showToast('تم النسخ!'));return}
+  const t='شوف QR Code من بصمة!';
+  const urls={whatsapp:`https://wa.me/?text=${encodeURIComponent(t+' '+currentQRData)}`,telegram:`https://t.me/share/url?url=${encodeURIComponent(currentQRData)}&text=${encodeURIComponent(t)}`,email:`mailto:?subject=QR Code من بصمة&body=${encodeURIComponent(t+'\n'+currentQRData)}`};
+  if(urls[p])window.open(urls[p],'_blank');
+}
+
+// ========== BARCODE ==========
+function updateBarcodePlaceholder(){
+  const t=document.getElementById('barcode-type').value;const i=document.getElementById('barcode-text');
+  if(t==='UPC')i.placeholder='123456789012 (12 رقم)';else if(t==='EAN13')i.placeholder='1234567890123 (13 رقم)';else i.placeholder='أي نص أو أرقام';
+}
+function generateBarcode(){
+  const text=document.getElementById('barcode-text').value.trim();const type=document.getElementById('barcode-type').value;
+  if(!text){showToast('اكتب الرقم الأول!',true);return}
+  if(type==='UPC'&&(text.length!==12||!/^\d+$/.test(text))){showToast('UPC لازم يكون 12 رقم بالظبط!',true);return}
+  if(type==='EAN13'&&(text.length!==13||!/^\d+$/.test(text))){showToast('EAN-13 لازم يكون 13 رقم بالظبط!',true);return}
+  try{
+    JsBarcode('#barcode-result',text,{format:type,lineColor:'#000',width:2,height:80,displayValue:true,font:'Cairo',fontSize:16,margin:10});
+    document.getElementById('barcode-result-area').classList.add('show');currentBarcodeData=text;incrementGenerated();
+    setTimeout(()=>{const svg=document.getElementById('barcode-result');const s=new XMLSerializer().serializeToString(svg);const b=new Blob([s],{type:'image/svg+xml;charset=utf-8'});const u=URL.createObjectURL(b);const img=new Image();img.onload=function(){const cv=document.createElement('canvas');cv.width=img.width||400;cv.height=img.height||150;const ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);saveToHistory('barcode',text,cv.toDataURL());URL.revokeObjectURL(u)};img.src=u},300);
+    showToast('تم إنشاء الباركود!');
+  }catch(e){showToast('خطأ في إنشاء الباركود!',true)}
+}
+function downloadBarcode(format){
+  const svg=document.getElementById('barcode-result');if(!svg||!svg.innerHTML){showToast('اعمل الباركود الأول!',true);return}
+  const s=new XMLSerializer().serializeToString(svg);
+  if(format==='svg'){const b=new Blob([s],{type:'image/svg+xml'});const a=document.createElement('a');a.download='basma-barcode.svg';a.href=URL.createObjectURL(b);a.click();showToast('تم التحميل!')}
+  else{const b=new Blob([s],{type:'image/svg+xml;charset=utf-8'});const u=URL.createObjectURL(b);const img=new Image();img.onload=function(){const cv=document.createElement('canvas');cv.width=img.width||400;cv.height=img.height||150;const ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);const a=document.createElement('a');a.download='basma-barcode.png';a.href=cv.toDataURL();a.click();URL.revokeObjectURL(u)};img.src=u;showToast('تم التحميل!')}
+}
+
+// ========== MENU ==========
+function handleMenuImage(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{menuImageData=e.target.result;const p=document.getElementById('menu-image-preview');p.src=e.target.result;p.classList.add('show');const l=document.getElementById('menu-image-label');l.innerHTML=`<i class="fas fa-check"></i> تم رفع: ${f.name}`;l.classList.add('has-file');showToast('تم رفع صورة المنيو!')};r.readAsDataURL(f);
+}
+const menuSuggestions={
+  egyptian:['كشري','طعمية','شاورما فراخ','ملوخية','كبدة','محشي','فته','كباب'],
+  lebanese:['حمص','تبولة','شيش طاووق','كباب','فتوش','ورق عنب','مناقيش'],
+  saudi:['كبسة','مرقوق','جريش','مطبق','حنيني','عصيدة','رز بالخلطة'],
+  italian:['Pizza Margherita','Pasta Carbonara','Lasagna','Risotto','Tiramisu','Gelato'],
+  asian:['Sushi Rolls','Pad Thai','Dim Sum','Ramen','Spring Rolls','Korean BBQ'],
+  fastfood:['Classic Burger','Chicken Wings','Fries','Milkshake','Hot Dog','Onion Rings'],
+  seafood:['Grilled Fish','Shrimp Pasta','Seafood Soup','Calamari','Lobster','Oysters'],
+  cafe:['Espresso','Cappuccino','Latte','Cheesecake','Croissant','Avocado Toast']
+};
+function suggestMenuItems(){
+  const cuisine=document.getElementById('menu-cuisine-type').value;const box=document.getElementById('menu-ai-suggestion');const c=document.getElementById('menu-suggestion-content');
+  if(!cuisine||!menuSuggestions[cuisine]){box.classList.remove('show');return}
+  const n=document.getElementById('menu-cuisine-type').options[document.getElementById('menu-cuisine-type').selectedIndex].text;
+  c.innerHTML=`<p>اقتراحات لمنيو ${n}:</p><ul>${menuSuggestions[cuisine].map(i=>`<li>${i}</li>`).join('')}</ul><p style="margin-top:10px;color:#888;font-size:.88rem">💡 اكتب الأصناف في خانة المنيو أو الرابط</p>`;
+  box.classList.add('show');
+}
+function generateMenuBarcode(){
+  const name=document.getElementById('menu-restaurant-name').value||'مطعمي';const url=document.getElementById('menu-url').value;
+  if(!url&&!menuImageData){showToast('اكتب رابط المنيو أو ارفع صورة!',true);return}
+  let finalUrl=url||menuImageData;
+  if(url&&!url.startsWith('http'))finalUrl='https://basma.app/menu/'+encodeURIComponent(name.replace(/\s+/g,'-').toLowerCase());
+  document.getElementById('menu-loading').classList.add('show');document.getElementById('menu-barcode-preview').classList.remove('show');
+  setTimeout(()=>{
+    document.getElementById('menu-loading').classList.remove('show');document.getElementById('menu-preview-name').textContent=name;document.getElementById('menu-link-display').textContent=menuImageData&&!url?'(صورة المنيو)':finalUrl;
+    const c=document.getElementById('menu-qrcode');c.innerHTML='';
+    new QRCode(c,{text:finalUrl,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    document.getElementById('menu-barcode-preview').classList.add('show');incrementGenerated();
+    setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('menu',name+' - '+(menuImageData&&!url?'صورة':finalUrl),cv.toDataURL())},200);
+    showToast('تم إنشاء باركود المنيو!');
+  },1500);
+}
+function downloadMenuBarcode(){const cv=document.querySelector('#menu-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-menu-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== WIFI ==========
+function generateWiFiQR(){
+  const ssid=document.getElementById('wifi-ssid').value;const pass=document.getElementById('wifi-password').value;const enc=document.getElementById('wifi-encryption').value;
+  if(!ssid){showToast('اكتب اسم الشبكة!',true);return}
+  const str=`WIFI:T:${enc};S:${ssid};P:${pass};;`;
+  document.getElementById('wifi-display-ssid').textContent=ssid;document.getElementById('wifi-display-password').textContent=pass||'بدون باسورد';document.getElementById('wifi-display-encryption').textContent=enc==='nopass'?'مفتوح':enc;
+  const c=document.getElementById('wifi-qrcode');c.innerHTML='';
+  new QRCode(c,{text:str,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('wifi-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('wifi',ssid,cv.toDataURL())},200);showToast('تم إنشاء QR الواي فاي!');
+}
+function downloadWiFiQR(){const cv=document.querySelector('#wifi-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-wifi-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== VCARD ==========
+function generateVCardQR(){
+  const name=document.getElementById('vcard-name').value;const phone=document.getElementById('vcard-phone').value;const email=document.getElementById('vcard-email').value;const company=document.getElementById('vcard-company').value;const website=document.getElementById('vcard-website').value;
+  if(!name||!phone){showToast('اكتب الاسم والرقم على الأقل!',true);return}
+  let vc=`BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\n`;
+  if(email)vc+=`EMAIL:${email}\n`;if(company)vc+=`ORG:${company}\n`;if(website)vc+=`URL:${website}\n`;vc+='END:VCARD';
+  document.getElementById('vcard-display-name').textContent=name;document.getElementById('vcard-display-phone').textContent=phone;document.getElementById('vcard-display-email').textContent=email||'-';
+  document.getElementById('vcard-display-company-row').style.display=company?'block':'none';if(company)document.getElementById('vcard-display-company').textContent=company;
+  document.getElementById('vcard-display-website-row').style.display=website?'block':'none';if(website)document.getElementById('vcard-display-website').textContent=website;
+  const c=document.getElementById('vcard-qrcode');c.innerHTML='';
+  new QRCode(c,{text:vc,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('vcard-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('vcard',name+' - '+phone,cv.toDataURL())},200);showToast('تم إنشاء بطاقة التواصل!');
+}
+function downloadVCardQR(){const cv=document.querySelector('#vcard-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-vcard-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== SOCIAL ==========
+function generateSocialQR(){
+  const name=document.getElementById('social-name').value||'صفحتي';const fb=document.getElementById('social-facebook').value;const ig=document.getElementById('social-instagram').value;const wa=document.getElementById('social-whatsapp').value;const tt=document.getElementById('social-tiktok').value;const yt=document.getElementById('social-youtube').value;const tw=document.getElementById('social-twitter').value;
+  if(!fb&&!ig&&!wa&&!tt&&!yt&&!tw){showToast('اكتب رابط واحد على الأقل!',true);return}
+  let html=`<h1>${name}</h1>`;if(fb)html+=`<p><a href="${fb}">Facebook</a></p>`;if(ig)html+=`<p><a href="${ig}">Instagram</a></p>`;if(wa)html+=`<p><a href="https://wa.me/${wa}">WhatsApp</a></p>`;if(tt)html+=`<p><a href="${tt}">TikTok</a></p>`;if(yt)html+=`<p><a href="${yt}">YouTube</a></p>`;if(tw)html+=`<p><a href="${tw}">Twitter</a></p>`;
+  const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
+  const c=document.getElementById('social-qrcode');c.innerHTML='';
+  new QRCode(c,{text:url,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('social-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('social',name,cv.toDataURL())},200);showToast('تم إنشاء سوشيال ميديا QR!');
+}
+function downloadSocialQR(){const cv=document.querySelector('#social-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-social-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== LOCATION ==========
+function generateLocationQR(){
+  const name=document.getElementById('location-name').value||'موقعي';const lat=document.getElementById('location-lat').value;const lng=document.getElementById('location-lng').value;
+  if(!lat||!lng){showToast('اكتب الإحداثيات!',true);return}
+  const mapsUrl=`https://www.google.com/maps?q=${lat},${lng}`;
+  document.getElementById('location-display-name').textContent=name;document.getElementById('google-map').src=`https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d100!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sar!2seg!4v1`;
+  const c=document.getElementById('location-qrcode');c.innerHTML='';
+  new QRCode(c,{text:mapsUrl,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('map-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('location',name+' - '+mapsUrl,cv.toDataURL())},200);showToast('تم إنشاء QR الموقع!');
+}
+function downloadLocationQR(){const cv=document.querySelector('#location-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-location-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== DYNAMIC ==========
+function generateDynamicQR(){
+  const url=document.getElementById('dynamic-url').value.trim();const name=document.getElementById('dynamic-name').value||'QR ديناميكي';
+  if(!url){showToast('اكتب الرابط الأول!',true);return}
+  const qrId='dyn_'+Date.now().toString(36);dynamicQRs.push({id:qrId,name,url,created:new Date().toLocaleString('ar-EG'),scans:0,lastScan:'-'});localStorage.setItem('basma_dynamic_qrs',JSON.stringify(dynamicQRs));
+  const redirectUrl=`https://basma.app/r/${qrId}`;
+  const c=document.getElementById('dynamic-qrcode');c.innerHTML='';
+  new QRCode(c,{text:redirectUrl,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('dynamic-result').classList.add('show');document.getElementById('dynamic-dashboard').classList.add('show');incrementGenerated();
+  document.getElementById('dynamic-scans').textContent='0';document.getElementById('dynamic-unique').textContent='0';document.getElementById('dynamic-last').textContent='-';
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('dynamic',name+' - '+url,cv.toDataURL())},200);showToast('تم إنشاء QR ديناميكي! ID: '+qrId);
+}
+function editDynamicURL(){const n=prompt('اكتب الرابط الجديد:');if(n)showToast('تم التعديل! (متاح في النسخة الكاملة)')}
+function downloadDynamicQR(){const cv=document.querySelector('#dynamic-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-dynamic-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== FILE ==========
+function handleFileUpload(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{fileData=e.target.result;const l=document.getElementById('file-upload-label');l.innerHTML=`<i class="fas fa-check"></i> تم رفع: ${f.name}`;l.classList.add('has-file');document.getElementById('file-display-name').textContent=f.name;document.getElementById('file-preview').classList.add('show');showToast('تم رفع الملف!')};r.readAsDataURL(f);
+}
+function generateFileQR(){
+  if(!fileData){showToast('ارفع الملف الأول!',true);return}
+  const name=document.getElementById('file-name').value||'ملفي';const c=document.getElementById('file-qrcode');c.innerHTML='';
+  new QRCode(c,{text:fileData.substring(0,2000),width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('file-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('file',name,cv.toDataURL())},200);showToast('تم إنشاء QR للملف!');
+}
+function downloadFileQR(){const cv=document.querySelector('#file-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-file-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== LANDING ==========
+function handleLandingImage(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{landingImageData=e.target.result;const l=document.getElementById('landing-image-label');l.innerHTML=`<i class="fas fa-check"></i> تم رفع: ${f.name}`;l.classList.add('has-file')};r.readAsDataURL(f)}
+function generateLandingQR(){
+  const title=document.getElementById('landing-title').value||'عروض خاصة';const desc=document.getElementById('landing-desc').value||'وصف العرض';const cta=document.getElementById('landing-cta').value||'اشترك الآن';const url=document.getElementById('landing-url').value;
+  if(!url){showToast('اكتب رابط الزرار!',true);return}
+  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Cairo,sans-serif;text-align:center;padding:40px;background:#f5f5f5}h1{color:#1a1a2e}p{color:#666;font-size:1.2rem}.btn{display:inline-block;padding:15px 40px;background:#e94560;color:white;text-decoration:none;border-radius:12px;font-weight:700;margin-top:20px}</style></head><body><h1>${title}</h1><p>${desc}</p><a href="${url}" class="btn">${cta}</a></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});const landingUrl=URL.createObjectURL(blob);
+  document.getElementById('landing-preview-title').textContent=title;document.getElementById('landing-preview-desc').textContent=desc;document.getElementById('landing-preview-cta').textContent=cta;document.getElementById('landing-preview-cta').href=url;
+  const c=document.getElementById('landing-qrcode');c.innerHTML='';
+  new QRCode(c,{text:landingUrl,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('landing-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('landing',title+' - '+url,cv.toDataURL())},200);showToast('تم إنشاء صفحة الهبوط!');
+}
+function downloadLandingQR(){const cv=document.querySelector('#landing-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-landing-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== EVENT ==========
+function generateEventQR(){
+  const title=document.getElementById('event-title').value;const datetime=document.getElementById('event-datetime').value;const location=document.getElementById('event-location').value;const desc=document.getElementById('event-desc').value;
+  if(!title||!datetime){showToast('اكتب اسم الفعالية والتاريخ!',true);return}
+  const d=new Date(datetime);const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${title}\nDTSTART:${d.toISOString().replace(/[-:]/g,'').split('.')[0]}Z\nDTEND:${new Date(d.getTime()+3600000).toISOString().replace(/[-:]/g,'').split('.')[0]}Z\nLOCATION:${location||''}\nDESCRIPTION:${desc||''}\nEND:VEVENT\nEND:VCALENDAR`;
+  const blob=new Blob([ics],{type:'text/calendar'});const eventUrl=URL.createObjectURL(blob);
+  document.getElementById('event-preview-title').textContent=title;document.getElementById('event-preview-date').textContent='📅 '+new Date(datetime).toLocaleString('ar-EG');document.getElementById('event-preview-location').textContent='📍 '+(location||'غير محدد');
+  const c=document.getElementById('event-qrcode');c.innerHTML='';
+  new QRCode(c,{text:eventUrl,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('event-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('event',title+' - '+location,cv.toDataURL())},200);showToast('تم إنشاء QR الفعالية!');
+}
+function downloadEventQR(){const cv=document.querySelector('#event-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-event-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== EMAIL ==========
+function generateEmailQR(){
+  const to=document.getElementById('email-to').value;const subject=document.getElementById('email-subject').value;const body=document.getElementById('email-body').value;
+  if(!to){showToast('اكتب إيميل المستلم!',true);return}
+  const url=`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  document.getElementById('email-display-to').textContent=to;document.getElementById('email-display-subject').textContent=subject||'(بدون عنوان)';document.getElementById('email-display-body').textContent=(body||'(بدون محتوى)').substring(0,80);
+  const c=document.getElementById('email-qrcode');c.innerHTML='';
+  new QRCode(c,{text:url,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('email-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('email',to+' - '+subject,cv.toDataURL())},200);showToast('تم إنشاء QR البريد!');
+}
+function downloadEmailQR(){const cv=document.querySelector('#email-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-email-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== SMS ==========
+function generateSMSQR(){
+  const phone=document.getElementById('sms-phone').value;const body=document.getElementById('sms-body').value;
+  if(!phone){showToast('اكتب رقم التلفون!',true);return}
+  const url=`sms:${phone}?body=${encodeURIComponent(body)}`;
+  document.getElementById('sms-display-phone').textContent=phone;document.getElementById('sms-display-body').textContent=body||'(بدون نص)';
+  const c=document.getElementById('sms-qrcode');c.innerHTML='';
+  new QRCode(c,{text:url,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('sms-preview').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('sms',phone,cv.toDataURL())},200);showToast('تم إنشاء QR الرسالة!');
+}
+function downloadSMSQR(){const cv=document.querySelector('#sms-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-sms-qr.png';a.href=cv.toDataURL();a.click();showToast('تم التحميل!')}}
+
+// ========== BULK ==========
+function generateBulkQR(){
+  const text=document.getElementById('bulk-text').value.trim();const color=document.getElementById('bulk-color').value;
+  if(!text){showToast('اكتب حاجة الأول!',true);return}
+  const lines=text.split('\n').filter(l=>l.trim()!=='');
+  if(!lines.length){showToast('اكتب حاجة الأول!',true);return}
+  if(lines.length>20){showToast('الحد الأقصى 20 QR Code في المرة!',true);return}
+  document.getElementById('bulk-loading').classList.add('show');document.getElementById('bulk-result-area').classList.remove('show');
+  setTimeout(()=>{
+    const c=document.getElementById('bulk-results');c.innerHTML='';
+    lines.forEach((line,i)=>{
+      const div=document.createElement('div');div.className='bulk-item';div.innerHTML=`<div id="bulk-qr-${i}"></div><p class="label">${line.substring(0,30)}${line.length>30?'...':''}</p><button class="download-btn" onclick="downloadBulkItem(${i})" style="padding:7px 14px;font-size:.82rem;margin-top:6px"><i class="fas fa-download"></i></button>`;c.appendChild(div);
+      new QRCode(document.getElementById(`bulk-qr-${i}`),{text:line.trim(),width:150,height:150,colorDark:color,colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    });
+    document.getElementById('bulk-loading').classList.remove('show');document.getElementById('bulk-result-area').classList.add('show');incrementGenerated();
+    setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('bulk',lines[0]+' (+ '+(lines.length-1)+' آخرين)',cv.toDataURL())},400);
+    showToast(`تم إنشاء ${lines.length} QR Code!`);
+  },600);
+}
+function downloadBulkItem(i){const cv=document.querySelector(`#bulk-qr-${i} canvas`);if(cv){const a=document.createElement('a');a.download=`basma-bulk-${i+1}.png`;a.href=cv.toDataURL();a.click()}}
+function downloadAllBulk(){const cvs=document.querySelectorAll('#bulk-results canvas');if(!cvs.length)return;cvs.forEach((cv,i)=>setTimeout(()=>{const a=document.createElement('a');a.download=`basma-bulk-${i+1}.png`;a.href=cv.toDataURL();a.click()},i*200));showToast('جاري تحميل الكل...')}
+
+// ========== PDF FLYER ==========
+function generatePDFFlyer(type){
+  if(!window.jspdf){showToast('مكتبة PDF لم تُحمَّل بعد، جرب بعد لحظة',true);return}
+  const{jsPDF}=window.jspdf;const doc=new jsPDF('p','mm','a4');
+  doc.setFillColor(26,26,46);doc.rect(0,0,210,40,'F');doc.setTextColor(255,255,255);doc.setFontSize(24);doc.text('بصمة',105,25,{align:'center'});
+  doc.setTextColor(100,100,100);doc.setFontSize(12);doc.text('QR Code احترافي',105,50,{align:'center'});
+  const maps={qr:{sel:'#qrcode canvas',title:'QR Code',desc:currentQRData||''},barcode:{sel:'#barcode-result',title:'باركود',desc:currentBarcodeData||''},menu:{sel:'#menu-qrcode canvas',title:'منيو المطعم',desc:'امسح الباركود وشوف المنيو'},wifi:{sel:'#wifi-qrcode canvas',title:'WiFi QR',desc:document.getElementById('wifi-display-ssid').textContent||''},vcard:{sel:'#vcard-qrcode canvas',title:'بطاقة تواصل',desc:document.getElementById('vcard-display-name').textContent||''},social:{sel:'#social-qrcode canvas',title:'سوشيال ميديا',desc:'تابعنا على كل المنصات'},location:{sel:'#location-qrcode canvas',title:'الموقع',desc:document.getElementById('location-display-name').textContent||''},file:{sel:'#file-qrcode canvas',title:'ملف',desc:document.getElementById('file-display-name').textContent||''},landing:{sel:'#landing-qrcode canvas',title:'صفحة هبوط',desc:document.getElementById('landing-preview-title').textContent||''},event:{sel:'#event-qrcode canvas',title:'فعالية',desc:document.getElementById('event-preview-title').textContent||''}};
+  const m=maps[type];if(!m){showToast('اعمل QR Code الأول!',true);return}
+  const el=document.querySelector(m.sel);let imgData=null;
+  if(el&&el.tagName==='CANVAS')imgData=el.toDataURL('image/png');
+  if(!imgData){showToast('اعمل QR Code الأول!',true);return}
+  try{doc.addImage(imgData,'PNG',55,60,100,100)}catch(e){doc.setDrawColor(200,200,200);doc.rect(55,60,100,100);doc.setTextColor(150,150,150);doc.setFontSize(14);doc.text('QR Code',105,115,{align:'center'})}
+  doc.setTextColor(26,26,46);doc.setFontSize(20);doc.text(m.title,105,175,{align:'center'});doc.setTextColor(100,100,100);doc.setFontSize(12);doc.text(m.desc.substring(0,50),105,185,{align:'center'});
+  doc.setFillColor(245,245,245);doc.roundedRect(20,200,170,60,5,5,'F');doc.setTextColor(80,80,80);doc.setFontSize(11);doc.text('📱 كيفية الاستخدام:',30,215);doc.text('1. افتح كاميرا هاتفك',30,225);doc.text('2. وجه الكاميرا نحو QR Code',30,235);doc.text('3. اضغط على الإشعار الذي يظهر',30,245);
+  doc.setTextColor(150,150,150);doc.setFontSize(10);doc.text('تم الإنشاء بواسطة بصمة | basma.app',105,280,{align:'center'});
+  doc.save(`basma-flyer-${type}.pdf`);showToast('تم إنشاء PDF Flyer!');
+}
+
+// ========== AI ASSISTANT ==========
+// ========== INTERACTIVE MENU ==========
+let interactiveMenuUrl = null;
+async function generateInteractiveMenu(){
+  const name = document.getElementById('imenu-name').value || 'مطعمي';
+  const wa = document.getElementById('imenu-whatsapp').value.replace(/[^0-9]/g,'');
+  const address = document.getElementById('imenu-address').value;
+  const itemsRaw = document.getElementById('imenu-items').value.trim();
+  const currency = document.getElementById('imenu-currency').value;
+  const minOrder = parseInt(document.getElementById('imenu-min').value) || 0;
+  
+  if(!wa){showToast('اكتب رقم واتساب!',true);return}
+  if(!itemsRaw){showToast('اكتب الأصناف!',true);return}
+  
+  const items = itemsRaw.split('\n').map(l=>{
+    const [name,price]=l.split('|').map(s=>s.trim());
+    return name && price ? {name,price:parseFloat(price)||0} : null;
+  }).filter(Boolean);
+  
+  if(!items.length){showToast('تنسيق الأصناف غلط!',true);return}
+
+  // حفظ على Cloud لو مسجل دخول
+  const toolData = { name, whatsapp: wa, address, items, currency, minOrder };
+  let menuUrl;
+
+  if(typeof saveHostedTool === 'function' && typeof isLoggedIn === 'function' && isLoggedIn()){
+    const saved = await saveHostedTool('imenu', name, toolData);
+    if(saved){
+      menuUrl = saved.url;
+      interactiveMenuUrl = menuUrl;
+    }
+  }
+
+  // لو مش متسجل، خلي رابط محلي (مؤقت)
+  if(!menuUrl){
+    showToast('💡 سجل دخول لحفظ المنيو على Cloud وضمان عمل الرابط للأبد', false);
+    const menuHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${name}</title></head><body><h1>${name}</h1><p>سجل في بصمة لتفعيل المنيو التفاعلي</p></body></html>`;
+    const blob=new Blob([menuHtml],{type:'text/html'});
+    menuUrl = URL.createObjectURL(blob);
+    interactiveMenuUrl = menuUrl;
+  }
+
+  document.getElementById('imenu-display-name').textContent='🍽️ '+name;
+  document.getElementById('imenu-url').textContent = menuUrl;
+  
+  const c=document.getElementById('imenu-qrcode');c.innerHTML='';
+  new QRCode(c,{text:menuUrl,width:250,height:250,colorDark:'#ff6b35',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('imenu-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('imenu',name,cv.toDataURL())},200);
+  showToast('🎉 منيو تفاعلي جاهز! امسحه ع التليفون عشان تشوفه');
+}
+function downloadInteractiveMenu(){const cv=document.querySelector('#imenu-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-interactive-menu.png';a.href=cv.toDataURL();a.click()}}
+function copyMenuLink(){if(interactiveMenuUrl){navigator.clipboard.writeText(interactiveMenuUrl);showToast('تم النسخ!')}}
+
+// ========== GOOGLE REVIEW QR ==========
+function generateGoogleReviewQR(){
+  const name = document.getElementById('greview-name').value || 'محلي';
+  const placeId = document.getElementById('greview-placeid').value.trim();
+  const customUrl = document.getElementById('greview-url').value.trim();
+  
+  let reviewUrl;
+  if(customUrl){
+    reviewUrl = customUrl;
+  } else if(placeId){
+    reviewUrl = `https://search.google.com/local/writereview?placeid=${placeId}`;
+  } else {
+    reviewUrl = `https://www.google.com/search?q=${encodeURIComponent(name)}#lrd=0x0:0x0,3`;
+  }
+  
+  document.getElementById('greview-display-name').textContent = name;
+  const c=document.getElementById('greview-qrcode');c.innerHTML='';
+  new QRCode(c,{text:reviewUrl,width:220,height:220,colorDark:'#fbbc05',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('greview-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('greview',name,cv.toDataURL())},200);
+  showToast('⭐ QR التقييم جاهز!');
+}
+function downloadGoogleReviewQR(){const cv=document.querySelector('#greview-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-google-review.png';a.href=cv.toDataURL();a.click()}}
+
+// ========== PAYMENT QR ==========
+function togglePayFields(){
+  const type = document.getElementById('pay-type').value;
+  document.getElementById('pay-ipa-group').style.display = type==='instapay'?'block':'none';
+  document.getElementById('pay-phone-group').style.display = ['vodafone','etisalat','orange'].includes(type)?'block':'none';
+  document.getElementById('pay-bank-group').style.display = type==='bank'?'block':'none';
+}
+function generatePaymentQR(){
+  const type = document.getElementById('pay-type').value;
+  const name = document.getElementById('pay-name').value || 'بصمة';
+  const amount = document.getElementById('pay-amount').value;
+  
+  let paymentData, methodText, emoji;
+  
+  if(type==='instapay'){
+    const ipa = document.getElementById('pay-ipa').value;
+    if(!ipa){showToast('اكتب IPA!',true);return}
+    paymentData = `https://ipn.eg/S/${encodeURIComponent(ipa)}`;
+    methodText = 'InstaPay: ' + ipa;
+    emoji = '📱';
+  } else if(['vodafone','etisalat','orange'].includes(type)){
+    const phone = document.getElementById('pay-phone').value;
+    if(!phone){showToast('اكتب رقم المحفظة!',true);return}
+    const names = {vodafone:'فودافون كاش',etisalat:'اتصالات كاش',orange:'أورانج كاش'};
+    paymentData = `tel:${phone}`;
+    methodText = names[type] + ': ' + phone;
+    emoji = type==='vodafone'?'🟥':type==='etisalat'?'🟢':'🟠';
+  } else {
+    const acc = document.getElementById('pay-account').value;
+    const bank = document.getElementById('pay-bank-name').value;
+    if(!acc){showToast('اكتب رقم الحساب!',true);return}
+    paymentData = `BANK:${bank}|ACC:${acc}|NAME:${name}${amount?'|AMT:'+amount:''}`;
+    methodText = bank + ' - ' + acc;
+    emoji = '🏦';
+  }
+  
+  document.getElementById('payment-emoji').textContent = emoji;
+  document.getElementById('payment-display-name').textContent = name;
+  document.getElementById('payment-method-text').textContent = methodText;
+  
+  let info = `<p style="margin:5px 0"><strong>الاسم:</strong> ${name}</p>`;
+  info += `<p style="margin:5px 0"><strong>الطريقة:</strong> ${methodText}</p>`;
+  if(amount) info += `<p style="margin:5px 0"><strong>المبلغ:</strong> ${amount} جنيه</p>`;
+  document.getElementById('payment-info').innerHTML = info;
+  
+  const c=document.getElementById('payment-qrcode');c.innerHTML='';
+  new QRCode(c,{text:paymentData,width:220,height:220,colorDark:'#00a67a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('payment-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('payment',name+' - '+methodText,cv.toDataURL())},200);
+  showToast('💰 QR الدفع جاهز!');
+}
+function downloadPaymentQR(){const cv=document.querySelector('#payment-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-payment.png';a.href=cv.toDataURL();a.click()}}
+
+// ========== WHATSAPP GROUP QR ==========
+function generateWAGroupQR(){
+  const name = document.getElementById('wag-name').value || 'جروب واتساب';
+  const link = document.getElementById('wag-link').value.trim();
+  const desc = document.getElementById('wag-desc').value || 'انضم للجروب';
+  
+  if(!link){showToast('اكتب رابط الجروب!',true);return}
+  if(!link.includes('chat.whatsapp.com')){showToast('رابط مش صحيح! لازم يبدأ بـ chat.whatsapp.com',true);return}
+  
+  document.getElementById('wag-display-name').textContent = name;
+  document.getElementById('wag-display-desc').textContent = desc;
+  
+  const c=document.getElementById('wag-qrcode');c.innerHTML='';
+  new QRCode(c,{text:link,width:220,height:220,colorDark:'#25D366',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('wagroup-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('wagroup',name,cv.toDataURL())},200);
+  showToast('💬 QR الجروب جاهز!');
+}
+function downloadWAGroupQR(){const cv=document.querySelector('#wag-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-wa-group.png';a.href=cv.toDataURL();a.click()}}
+
+// ========== BIO CARD ==========
+let bioPageUrl = null;
+async function generateBioCard(){
+  const name = document.getElementById('bio-name').value || 'اسمك';
+  const title = document.getElementById('bio-title').value || '';
+  const about = document.getElementById('bio-about').value || '';
+  const photo = document.getElementById('bio-photo').value || '';
+  const linksRaw = document.getElementById('bio-links').value.trim();
+  const theme = document.getElementById('bio-theme').value;
+  
+  if(!linksRaw){showToast('اكتب على الأقل لينك واحد!',true);return}
+  
+  const links = linksRaw.split('\n').map(l=>{
+    const [n,u]=l.split('|').map(s=>s.trim());
+    return n && u ? {name:n,url:u} : null;
+  }).filter(Boolean);
+
+  // حفظ على Cloud لو مسجل دخول
+  const toolData = { name, title, about, photo, links, theme };
+  let cardUrl;
+
+  if(typeof saveHostedTool === 'function' && typeof isLoggedIn === 'function' && isLoggedIn()){
+    const saved = await saveHostedTool('biocard', name, toolData);
+    if(saved) cardUrl = saved.url;
+  }
+
+  // لو مش متسجل، استخدم blob محلي مع تنبيه
+  if(!cardUrl){
+    showToast('💡 سجل دخول لحفظ البطاقة على Cloud!');
+    const themes={red:{btn:'#e94560'},gold:{btn:'#f5a623'},green:{btn:'#00d9a5'},purple:{btn:'#a855f7'},blue:{btn:'#4a90e2'},dark:{btn:'#e94560'}};
+    const t = themes[theme] || themes.red;
+    const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${name}</title></head><body><h1>${name}</h1><p>سجل في بصمة لتفعيل البطاقة</p></body></html>`;
+    const blob=new Blob([html],{type:'text/html'});
+    cardUrl = URL.createObjectURL(blob);
+  }
+
+  bioPageUrl = cardUrl;
+  
+  document.getElementById('bio-display-name').textContent=name;
+  document.getElementById('bio-display-title').textContent=title;
+  
+  const themeBtn = {red:'#e94560',gold:'#f5a623',green:'#00d9a5',purple:'#a855f7',blue:'#4a90e2',dark:'#e94560'}[theme] || '#e94560';
+  const c=document.getElementById('biocard-qrcode');c.innerHTML='';
+  new QRCode(c,{text:cardUrl,width:220,height:220,colorDark:themeBtn,colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  document.getElementById('biocard-result').classList.add('show');incrementGenerated();
+  setTimeout(()=>{const cv=c.querySelector('canvas');if(cv)saveToHistory('biocard',name,cv.toDataURL())},200);
+  showToast('✨ بطاقتك الذكية جاهزة!');
+}
+function downloadBioCard(){const cv=document.querySelector('#biocard-qrcode canvas');if(cv){const a=document.createElement('a');a.download='basma-biocard.png';a.href=cv.toDataURL();a.click()}}
+function openBioPreview(){if(bioPageUrl)window.open(bioPageUrl,'_blank')}
+
+// ========== ATTENDANCE ==========
+function generateAttendance(){
+  const company = document.getElementById('att-company').value || 'الشركة';
+  const empRaw = document.getElementById('att-employees').value.trim();
+  if(!empRaw){showToast('اكتب أسماء الموظفين!',true);return}
+  const employees = empRaw.split('\n').map(l=>{
+    const [n,id]=l.split('|').map(s=>s.trim());
+    return n && id ? {name:n,id} : null;
+  }).filter(Boolean);
+  if(!employees.length){showToast('تنسيق غلط!',true);return}
+  
+  document.getElementById('att-loading').classList.add('show');
+  document.getElementById('att-result').classList.remove('show');
+  
+  setTimeout(()=>{
+    document.getElementById('att-loading').classList.remove('show');
+    const grid=document.getElementById('att-grid');grid.innerHTML='';
+    
+    employees.forEach((emp,i)=>{
+      const data = `ATTEND:${company}|EMP:${emp.id}|NAME:${emp.name}|TIME:${Date.now()}`;
+      const div = document.createElement('div');
+      div.style.cssText='background:white;border-radius:12px;padding:14px;text-align:center;color:#333';
+      div.innerHTML=`<div id="att-qr-${i}"></div><p style="font-weight:700;margin-top:8px;font-size:.85rem">${emp.name}</p><p style="color:#888;font-size:.75rem">${emp.id}</p>`;
+      grid.appendChild(div);
+      new QRCode(document.getElementById('att-qr-'+i),{text:data,width:140,height:140,colorDark:'#4a90e2',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    });
+    
+    document.getElementById('att-result').classList.add('show');incrementGenerated();
+    setTimeout(()=>{const cv=grid.querySelector('canvas');if(cv)saveToHistory('attendance',company+' - '+employees.length+' موظف',cv.toDataURL())},300);
+    showToast(`✅ تم إنشاء QR لـ ${employees.length} موظف!`);
+  },800);
+}
+function downloadAllAttendance(){
+  const cvs = document.querySelectorAll('#att-grid canvas');
+  cvs.forEach((cv,i)=>setTimeout(()=>{const a=document.createElement('a');a.download=`basma-employee-${i+1}.png`;a.href=cv.toDataURL();a.click()},i*180));
+  showToast('جاري التحميل...');
+}
+
+function askAI(){
+  const q=document.getElementById('ai-question').value.toLowerCase();const r=document.getElementById('ai-response-content');
+  const answers=[
+    [['qr','كيو ار'],'🎯 QR Code ممتاز للروابط وأرقام الهواتف! اختار أداة QR Code، اكتب النص، واختار لونك المفضل. هينشئ لك QR احترافي في ثواني!'],
+    [['باركود','barcode'],'📊 الباركود ممتاز لمنتجاتك! اختار أداة الباركود، اكتب الرقم (12 رقم لـ UPC)، واختار النوع. جاهز للطباعة!'],
+    [['منيو','مطعم','menu'],'🍽️ باركود منيو المطعم هو الأقوى! اكتب اسم المطعم ورابط المنيو أو ارفع صورة المنيو مباشرة، واختار نوع المطبخ للاقتراحات الذكية!'],
+    [['واي فاي','wifi'],'📡 QR الواي فاي رائع للكافيهات! اكتب اسم الشبكة والباسورد، والعميل يمسح الباركود ويتصل أوتوماتيك!'],
+    [['بطاقة','vcard','تواصل'],'👤 بطاقة التواصل QR ممتازة! اكتب اسمك ورقمك وإيميلك وشركتك. لما حد يمسح، بياناتك تضاف أوتوماتيك في جهات الاتصال!'],
+    [['سوشيال','social','فيس','انستا'],'📱 سوشيال ميديا QR بيجمع كل حساباتك في رابط واحد! اكتب روابط فيسبوك، إنستجرام، واتساب، تيك توك، يوتيوب، وتويتر!'],
+    [['موقع','location','خريطة'],'📍 QR الموقع الجغرافي بيفتح Google Maps على طول! اكتب إحداثيات المكان. ممتاز للمحلات والمطاعم!'],
+    [['ديناميكي','dynamic','تعديل'],'🔄 QR الديناميكي بيخليك تغير الرابط بعد ما تطبع الـ QR. مع تحليلات وإحصائيات لكل مسح!'],
+    [['ملف','file','pdf'],'📁 QR الملفات بيسمحلك ترفع PDF أو صورة أو فيديو ويعمل QR Code له. لما حد يمسح، الملف يتحمل على طول!'],
+    [['هبوط','landing','صفحة'],'🎯 صفحة الهبوط QR بتعمل صفحة جميلة فيها عنوان ووصف وزرار CTA. ممتاز للعروض والحملات!'],
+    [['فعالية','event','مناسبة'],'📅 QR الفعاليات بيضيف التاريخ أوتوماتيك في كاليندر المستخدم! اكتب اسم الفعالية والتاريخ والموقع!'],
+    [['إيميل','email','بريد'],'📧 QR البريد الإلكتروني بيفتح إيميل جاهز للإرسال! اكتب إيميل المستلم والعنوان والمحتوى!'],
+    [['رسالة','sms','نص'],'💬 QR الرسائل النصية بيفتح رسالة جاهزة. اكتب الرقم والنص، ولما حد يمسح هيرسل الرسالة على طول!'],
+    [['سعر','فلوس','مجاني'],'💰 كل الأدوات الأساسية مجانية 100%! النسخة Pro بـ $5/شهر بس بتديك API وbranding مخصص وميزات متقدمة!'],
+    [['pdf','فلاير'],'📄 PDF Flyer بيولد لك ملف PDF جاهز للطباعة فيه الـ QR Code + اسمك + تعليمات الاستخدام!'],
+    [['لوجو','logo','شعار'],'🖼️ تقدر تضيف لوجو على الـ QR Code في أداة QR العادية! ارفع لوجوك وهيتركب في نص الـ QR تلقائيًا!'],
+    [['تاريخ','history'],'📜 صفحة "تاريخي" بتعرضلك كل QR Codes اللي عملتهم! تقدر تحملهم تاني أو تمسحهم. كل حاجة محفوظة على جهازك.'],
+    [['مرحبا','هاي','اهلا','مرحبً'],'أهلاً بيك في بصمة! 🎉 سألني عن أي أداة وأنا هساعدك فوراً!'],
+  ];
+  let response='🤔 جرب أدواتنا من فوق: QR Code، الباركود، منيو المطعم، واي فاي، بطاقة تواصل، سوشيال ميديا، الموقع، QR ديناميكي، ملفات، صفحة هبوط، فعاليات، بريد إلكتروني، أو رسائل SMS!';
+  for(const[keys,ans]of answers){if(keys.some(k=>q.includes(k))){response=ans;break}}
+  r.textContent=response;document.getElementById('ai-response').classList.add('show');
+}
+</script>
+<script src="/api-client.js"></script>
+</body>
+</html>

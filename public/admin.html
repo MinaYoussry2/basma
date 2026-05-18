@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم Admin | بصمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --primary:#1a1a2e;--secondary:#16213e;
+  --accent:#e94560;--gold:#f5a623;--success:#00d9a5;
+  --text:#eaeaea;--text-muted:#a0a0a0;
+  --glass:rgba(255,255,255,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--primary);color:var(--text);min-height:100vh}
+
+header{background:rgba(26,26,46,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);padding:16px 30px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#c0392b);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem}
+.logo h1{font-size:1.3rem;font-weight:900}
+.logo .sub{font-size:.7rem;color:var(--gold)}
+.user-info{display:flex;align-items:center;gap:14px}
+.user-info span{color:var(--text-muted);font-size:.9rem}
+.logout-btn{background:rgba(233,69,96,.15);border:1px solid rgba(233,69,96,.35);color:var(--accent);padding:8px 16px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;font-size:.85rem}
+.logout-btn:hover{background:var(--accent);color:white}
+
+.container{max-width:1400px;margin:0 auto;padding:30px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:30px}
+.stat-card{background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:var(--c,var(--accent))}
+.stat-label{color:var(--text-muted);font-size:.85rem;margin-bottom:8px}
+.stat-value{font-size:2.2rem;font-weight:900;color:var(--c,var(--accent))}
+.stat-sub{font-size:.78rem;color:var(--text-muted);margin-top:6px}
+
+.tabs{display:flex;gap:8px;margin-bottom:24px;background:var(--glass);padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+.tab{flex:1;padding:12px;background:transparent;border:none;color:var(--text-muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;border-radius:10px;transition:all .3s}
+.tab.active{background:linear-gradient(135deg,var(--accent),#c0392b);color:white}
+
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;margin-bottom:18px}
+.card h2{font-size:1.2rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+
+table{width:100%;border-collapse:collapse}
+table th{text-align:right;padding:12px;border-bottom:2px solid rgba(255,255,255,.08);font-weight:700;color:var(--text-muted);font-size:.85rem}
+table td{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem}
+table tr:hover{background:rgba(255,255,255,.02)}
+
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700}
+.badge-pending{background:rgba(245,166,35,.15);color:var(--gold)}
+.badge-approved{background:rgba(0,217,165,.15);color:var(--success)}
+.badge-rejected{background:rgba(233,69,96,.15);color:var(--accent)}
+.badge-free{background:rgba(255,255,255,.08);color:var(--text-muted)}
+.badge-pro{background:linear-gradient(135deg,var(--accent),var(--gold));color:white}
+.badge-business{background:linear-gradient(135deg,#a855f7,#6c3483);color:white}
+
+.btn{padding:8px 16px;border-radius:8px;border:none;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;font-size:.85rem;margin:0 3px}
+.btn-approve{background:var(--success);color:#0a2a1e}
+.btn-reject{background:rgba(233,69,96,.15);color:var(--accent);border:1px solid var(--accent)}
+
+.login-box{max-width:420px;margin:80px auto;background:var(--secondary);border-radius:20px;padding:40px;border:1px solid rgba(255,255,255,.08)}
+.login-box h2{font-size:1.8rem;margin-bottom:8px;text-align:center}
+.login-box p{color:var(--text-muted);text-align:center;margin-bottom:30px}
+.input-group{margin-bottom:18px}
+.input-group label{display:block;margin-bottom:6px;color:var(--text-muted);font-size:.88rem;font-weight:700}
+.input-group input{width:100%;padding:13px 16px;background:var(--primary);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:white;font-family:'Cairo',sans-serif;font-size:.95rem}
+.input-group input:focus{outline:none;border-color:var(--accent)}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#c0392b);border:none;color:white;border-radius:12px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:800;cursor:pointer}
+
+.toast{position:fixed;bottom:30px;left:30px;background:var(--success);color:var(--primary);padding:14px 24px;border-radius:12px;font-weight:700;z-index:9999;transform:translateY(120px);opacity:0;transition:all .4s;font-family:'Cairo',sans-serif}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--accent);color:white}
+
+.hidden{display:none}
+.empty{text-align:center;padding:50px;color:var(--text-muted)}
+.empty i{font-size:3rem;margin-bottom:12px;opacity:.4;display:block}
+
+@media(max-width:768px){
+  .container{padding:16px}
+  header{padding:14px 16px}
+  table{font-size:.8rem}
+  table th,table td{padding:8px 6px}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div style="text-align:center;margin-bottom:30px">
+      <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--accent),#c0392b);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;color:white;margin-bottom:14px">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h2>لوحة تحكم Admin</h2>
+      <p>سجّل دخول كـ Admin للوصول</p>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="login-email" required placeholder="admin@basma.app">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="login-password" required>
+      </div>
+      <button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> دخول</button>
+    </form>
+  </div>
+</div>
+
+<div id="dashboard" class="hidden">
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-fingerprint"></i></div>
+      <div><h1>بصمة Admin</h1><div class="sub">لوحة التحكم</div></div>
+    </div>
+    <div class="user-info">
+      <span id="admin-name">--</span>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card" style="--c:var(--accent)"><div class="stat-label">إجمالي المستخدمين</div><div class="stat-value" id="stat-users">0</div></div>
+      <div class="stat-card" style="--c:var(--gold)"><div class="stat-label">مشتركين Pro</div><div class="stat-value" id="stat-pro">0</div></div>
+      <div class="stat-card" style="--c:#a855f7"><div class="stat-label">مشتركين Business</div><div class="stat-value" id="stat-business">0</div></div>
+      <div class="stat-card" style="--c:var(--success)"><div class="stat-label">QR Codes</div><div class="stat-value" id="stat-qrs">0</div></div>
+      <div class="stat-card" style="--c:#4a90e2"><div class="stat-label">إجمالي المسحات</div><div class="stat-value" id="stat-scans">0</div></div>
+      <div class="stat-card" style="--c:var(--gold)"><div class="stat-label">دخل هذا الشهر</div><div class="stat-value" id="stat-revenue">0 ج</div><div class="stat-sub">من الاشتراكات المُفعّلة</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('payments', event)"><i class="fas fa-credit-card"></i> طلبات الدفع</button>
+      <button class="tab" onclick="switchTab('users', event)"><i class="fas fa-users"></i> المستخدمين</button>
+      <button class="tab" onclick="switchTab('top', event)"><i class="fas fa-trophy"></i> الأعلى</button>
+    </div>
+
+    <div id="tab-payments" class="tab-content active">
+      <div class="card">
+        <h2><i class="fas fa-credit-card" style="color:var(--gold)"></i> طلبات الاشتراك المعلّقة</h2>
+        <div id="payments-list"><div class="empty"><i class="fas fa-inbox"></i><p>جاري التحميل...</p></div></div>
+      </div>
+    </div>
+
+    <div id="tab-users" class="tab-content">
+      <div class="card">
+        <h2><i class="fas fa-users" style="color:var(--accent)"></i> كل المستخدمين</h2>
+        <input type="text" id="user-search" placeholder="ابحث بالاسم أو الإيميل..." oninput="loadUsers()" style="width:100%;padding:12px 16px;background:var(--primary);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:white;font-family:'Cairo',sans-serif;margin-bottom:18px">
+        <div id="users-list"><div class="empty"><i class="fas fa-inbox"></i><p>جاري التحميل...</p></div></div>
+      </div>
+    </div>
+
+    <div id="tab-top" class="tab-content">
+      <div class="card">
+        <h2><i class="fas fa-trophy" style="color:var(--gold)"></i> أعلى المستخدمين</h2>
+        <div id="top-list"><div class="empty"><i class="fas fa-inbox"></i><p>جاري التحميل...</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = window.location.origin;
+let token = localStorage.getItem('basma_admin_token');
+let admin = JSON.parse(localStorage.getItem('basma_admin_user') || 'null');
+
+async function api(endpoint, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...options.headers };
+  const res = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'حدث خطأ');
+  return data;
+}
+
+function toast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (error ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  try {
+    const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    if (!data.user.is_admin) throw new Error('لازم تكون Admin للدخول');
+    token = data.token; admin = data.user;
+    localStorage.setItem('basma_admin_token', token);
+    localStorage.setItem('basma_admin_user', JSON.stringify(admin));
+    showDashboard();
+  } catch (err) { toast(err.message, true); }
+}
+
+function logout() {
+  localStorage.removeItem('basma_admin_token');
+  localStorage.removeItem('basma_admin_user');
+  token = null; admin = null;
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+}
+
+function showDashboard() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  document.getElementById('admin-name').textContent = admin.name;
+  loadStats(); loadPayments();
+}
+
+function switchTab(tab, e) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  e.target.closest('.tab').classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'users') loadUsers();
+  if (tab === 'top') loadTopUsers();
+  if (tab === 'payments') loadPayments();
+}
+
+async function loadStats() {
+  try {
+    const data = await api('/api/admin/stats');
+    document.getElementById('stat-users').textContent = data.users.total;
+    document.getElementById('stat-pro').textContent = data.users.pro;
+    document.getElementById('stat-business').textContent = data.users.business;
+    document.getElementById('stat-qrs').textContent = data.qr_codes.total;
+    document.getElementById('stat-scans').textContent = data.qr_codes.total_scans;
+    document.getElementById('stat-revenue').textContent = (data.revenue.monthly || 0) + ' ج';
+  } catch (err) { console.error(err); }
+}
+
+async function loadPayments() {
+  try {
+    const data = await api('/api/payment/admin/all?status=pending');
+    const list = document.getElementById('payments-list');
+    if (!data.requests.length) {
+      list.innerHTML = '<div class="empty"><i class="fas fa-check-circle" style="color:var(--success)"></i><p>مفيش طلبات معلّقة! كل حاجة تمام 🎉</p></div>';
+      return;
+    }
+    list.innerHTML = `<table><thead><tr><th>الاسم</th><th>البريد</th><th>الباقة</th><th>المبلغ</th><th>طريقة الدفع</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>
+      ${data.requests.map(r => `<tr>
+        <td>${r.name || '-'}</td><td>${r.email}</td>
+        <td><span class="badge badge-${r.plan}">${r.plan === 'pro' ? 'Pro' : 'Business'}</span></td>
+        <td><strong>${r.amount} ${r.currency || 'ج'}</strong></td>
+        <td>${getPaymentMethodName(r.payment_method)}</td>
+        <td>${new Date(r.created_at).toLocaleString('ar-EG')}</td>
+        <td>
+          <button class="btn btn-approve" onclick="approvePayment(${r.id})"><i class="fas fa-check"></i> فعّل</button>
+          <button class="btn btn-reject" onclick="rejectPayment(${r.id})"><i class="fas fa-times"></i> رفض</button>
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  } catch (err) { toast(err.message, true); }
+}
+
+function getPaymentMethodName(method) {
+  const names = { instapay: '📱 InstaPay', vodafone: '🟥 فودافون', etisalat: '🟢 اتصالات', orange: '🟠 أورانج', bank: '🏦 بنكي' };
+  return names[method] || method || '-';
+}
+
+async function approvePayment(id) {
+  if (!confirm('متأكد إنك عايز تفعّل الاشتراك؟')) return;
+  try {
+    await api('/api/payment/admin/' + id + '/approve', { method: 'POST' });
+    toast('✅ تم تفعيل الاشتراك!');
+    loadPayments(); loadStats();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function rejectPayment(id) {
+  const notes = prompt('سبب الرفض:');
+  if (!notes) return;
+  try {
+    await api('/api/payment/admin/' + id + '/reject', { method: 'POST', body: JSON.stringify({ notes }) });
+    toast('تم الرفض'); loadPayments();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function loadUsers() {
+  try {
+    const search = document.getElementById('user-search').value;
+    const data = await api('/api/admin/users' + (search ? '?search=' + encodeURIComponent(search) : ''));
+    const list = document.getElementById('users-list');
+    if (!data.users.length) { list.innerHTML = '<div class="empty"><i class="fas fa-search"></i><p>مفيش نتائج</p></div>'; return; }
+    list.innerHTML = `<table><thead><tr><th>الاسم</th><th>البريد</th><th>الباقة</th><th>النقاط</th><th>التسجيل</th><th>تغيير الباقة</th></tr></thead><tbody>
+      ${data.users.map(u => `<tr>
+        <td>${u.name || '-'}</td><td>${u.email}</td>
+        <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+        <td>${u.points || 0}</td>
+        <td>${new Date(u.created_at).toLocaleDateString('ar-EG')}</td>
+        <td><select onchange="changePlan(${u.id}, this.value)" style="background:var(--primary);border:1px solid rgba(255,255,255,.1);color:white;padding:6px 10px;border-radius:6px;font-family:'Cairo',sans-serif;font-size:.82rem">
+          <option value="free" ${u.plan === 'free' ? 'selected' : ''}>Free</option>
+          <option value="pro" ${u.plan === 'pro' ? 'selected' : ''}>Pro</option>
+          <option value="business" ${u.plan === 'business' ? 'selected' : ''}>Business</option>
+        </select></td>
+      </tr>`).join('')}</tbody></table>`;
+  } catch (err) { toast(err.message, true); }
+}
+
+async function changePlan(userId, plan) {
+  try {
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30);
+    await api('/api/admin/users/' + userId + '/plan', { method: 'PUT', body: JSON.stringify({ plan, expiresAt: expiresAt.toISOString() }) });
+    toast('✅ تم التحديث'); loadStats();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function loadTopUsers() {
+  try {
+    const data = await api('/api/admin/top-users');
+    const list = document.getElementById('top-list');
+    list.innerHTML = `
+      <h3 style="margin-bottom:14px"><i class="fas fa-star" style="color:var(--gold)"></i> الأكثر نقاطاً</h3>
+      <table><thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>النقاط</th><th>الباقة</th></tr></thead><tbody>
+        ${data.by_points.map((u, i) => `<tr>
+          <td><strong style="color:var(--gold)">${i + 1}</strong></td>
+          <td>${u.name}</td><td>${u.email}</td>
+          <td><strong style="color:var(--accent)">${u.points}</strong></td>
+          <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+        </tr>`).join('')}
+      </tbody></table>
+      <h3 style="margin:24px 0 14px"><i class="fas fa-qrcode" style="color:var(--success)"></i> الأكثر إنشاءً</h3>
+      <table><thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>عدد QR</th></tr></thead><tbody>
+        ${data.by_qrs.map((u, i) => `<tr>
+          <td><strong style="color:var(--gold)">${i + 1}</strong></td>
+          <td>${u.name}</td><td>${u.email}</td>
+          <td><strong style="color:var(--success)">${u.qr_count}</strong></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+  } catch (err) { toast(err.message, true); }
+}
+
+if (token && admin && admin.is_admin) showDashboard();
+</script>
+</body>
+</html>
